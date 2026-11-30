@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Yard\Brave\Hooks;
 
+use WP_HTML_Tag_Processor;
+use Yard\Hook\Action;
 use Yard\Hook\Filter;
 
 #[Plugin('advanced-custom-fields-pro/acf.php')]
 class ACF
 {
+	private bool $bufferingAutocomplete = false;
+
 	#[Filter('acf/settings/enable_post_types')]
 	public function enablePostTypes(): bool
 	{
@@ -45,5 +49,45 @@ class ACF
 	public function saveJson(string $path): string
 	{
 		return get_template_directory() . '/acf-json';
+	}
+
+	/**
+	 * A11y: add the field's `autocomplete` setting to text, email and url inputs.
+	 * ACF has no filter for these attributes, so its render (priority 9) is buffered.
+	 *
+	 * @param array<string, mixed> $field
+	 */
+	#[Action('acf/render_field/type=text', 8)]
+	#[Action('acf/render_field/type=email', 8)]
+	#[Action('acf/render_field/type=url', 8)]
+	public function startAutocompleteBuffer(array $field): void
+	{
+		if (! is_string($field['autocomplete'] ?? null) || '' === $field['autocomplete']) {
+			return;
+		}
+
+		$this->bufferingAutocomplete = ob_start();
+	}
+
+	/**
+	 * @param array<string, mixed> $field
+	 */
+	#[Action('acf/render_field/type=text', 10)]
+	#[Action('acf/render_field/type=email', 10)]
+	#[Action('acf/render_field/type=url', 10)]
+	public function addAutocompleteAttribute(array $field): void
+	{
+		if (! $this->bufferingAutocomplete) {
+			return;
+		}
+
+		$this->bufferingAutocomplete = false;
+		$html = new WP_HTML_Tag_Processor((string) ob_get_clean());
+
+		if ($html->next_tag(['tag_name' => 'INPUT']) && is_string($field['autocomplete'])) {
+			$html->set_attribute('autocomplete', $field['autocomplete']);
+		}
+
+		echo $html->get_updated_html();
 	}
 }

@@ -200,4 +200,35 @@ class FacetWP
 		FWP()->display->json['expand'] = '<button class="facetwp-button-collapse-expand" aria-expanded="false"><i class="fa-regular fa-plus" aria-hidden="true"></i><span class="sr-only">Klap uit</span></button>';
 		FWP()->display->json['collapse'] = '<button class="facetwp-button-collapse-collapse" aria-expanded="true"><i class="fa-regular fa-minus" aria-hidden="true"></i><span class="sr-only">Klap in</span></button>';
 	}
+
+	/**
+	 * A11y: name slider handles after the facet, e.g. "Minimumprijs" instead of "lower".
+	 *
+	 * @param array<string, mixed> $output
+	 *
+	 * @return array<string, mixed>
+	 */
+	#[Filter('facetwp_render_output')]
+	public function nameSliderHandles(array $output): array
+	{
+		if (! is_array($output['settings'] ?? null)) {
+			return $output;
+		}
+
+		foreach ($output['settings'] as $name => $settings) {
+			if (! is_array($settings) || ! isset($settings['handle_attributes'])) {
+				continue;
+			}
+
+			$facet = FWP()->helper->get_facet_by_name((string) $name);
+			$label = mb_strtolower(is_array($facet) && is_string($facet['label'] ?? null) ? $facet['label'] : '');
+
+			$output['settings'][$name]['handle_attributes'] = [
+				['aria-label' => 'Minimum' . $label],
+				['aria-label' => 'Maximum' . $label],
+			];
+		}
+
+		return $output;
+	}
 }
