@@ -202,7 +202,7 @@ class FacetWP
 	}
 
 	/**
-	 * A11y: name slider handles after the facet, e.g. "Minimumprijs" instead of "lower".
+	 * A11y: name slider handles after the facet, e.g. "Minimum Prijs" instead of "lower".
 	 *
 	 * @param array<string, mixed> $output
 	 *
@@ -220,12 +220,11 @@ class FacetWP
 				continue;
 			}
 
-			$facet = FWP()->helper->get_facet_by_name((string) $name);
-			$label = mb_strtolower(is_array($facet) && is_string($facet['label'] ?? null) ? $facet['label'] : '');
+			$label = $output['settings']['labels'][$name] ?? '';
 
 			$output['settings'][$name]['handle_attributes'] = [
-				['aria-label' => 'Minimum' . $label],
-				['aria-label' => 'Maximum' . $label],
+				['aria-label' => trim('Minimum ' . $label)],
+				['aria-label' => trim('Maximum ' . $label)],
 			];
 		}
 

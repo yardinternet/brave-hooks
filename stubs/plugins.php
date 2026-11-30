@@ -25,23 +25,10 @@ namespace {
 		public $json = [];
 	}
 
-	class FacetWP_Helper
-	{
-		/**
-		 * @return array<string, mixed>|false
-		 */
-		public function get_facet_by_name(string $facet_name)
-		{
-		}
-	}
-
 	class FacetWP
 	{
 		/** @var FacetWP_Display */
 		public $display;
-
-		/** @var FacetWP_Helper */
-		public $helper;
 	}
 
 	function FWP(): FacetWP
