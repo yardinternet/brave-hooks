@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [v3.6.0] - 2026-11-30
+
+-   Feat: add the field's autocomplete setting to ACF text, email and url inputs
+-   Feat: name FacetWP slider handles after the facet label, e.g. "Minimum Prijs" instead of "lower"
+-   Feat: link the Gravity Forms character counter to its field with aria-describedby
+
 ## [v3.5.6] - 2026-11-27
 
 -   Refactor: euro symbol before amount in GF price fields

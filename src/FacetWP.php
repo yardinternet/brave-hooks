@@ -207,6 +207,8 @@ class FacetWP
 	 * @param array<string, mixed> $output
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @since 3.6.0
 	 */
 	#[Filter('facetwp_render_output')]
 	public function nameSliderHandles(array $output): array
