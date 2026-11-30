@@ -6,6 +6,7 @@ namespace Yard\Brave\Hooks;
 
 use GF_Field;
 use Transliterator;
+use WP_HTML_Tag_Processor;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 
@@ -434,5 +435,39 @@ class GravityForms
 		$currencies['EUR']['symbol_padding'] = ' ';
 
 		return $currencies;
+	}
+
+	/**
+	 * A11y: link the character counter to its field. Gravity Forms' script reuses an existing
+	 * counter <div>, so it is rendered here with an id that the field's aria-describedby references.
+	 */
+	#[Filter('gform_field_content')]
+	public function linkTextCounter(string $content, GF_Field $field): string
+	{
+		if (\is_admin() || ! is_numeric($field->maxLength) || (int) $field->maxLength <= 0) {
+			return $content;
+		}
+
+		if ($field instanceof \GF_Field_Textarea && $field->is_rich_edit_enabled()) {
+			return $content;
+		}
+
+		$inputId = sprintf('input_%d_%s', $field->formId, $field->id);
+		$counterId = $inputId . '_counter';
+
+		$html = new WP_HTML_Tag_Processor($content);
+		while ($html->next_tag()) {
+			if ($html->get_attribute('id') === $inputId && in_array($html->get_tag(), ['TEXTAREA', 'INPUT'], true)) {
+				$ids = array_filter(explode(' ', (string) $html->get_attribute('aria-describedby')));
+				$html->set_attribute('aria-describedby', implode(' ', [...array_diff($ids, [$counterId]), $counterId]));
+
+				break;
+			}
+		}
+
+		$counter = sprintf('<div id="%s" class="ginput_counter gfield_description" aria-live="polite"></div>', esc_attr($counterId));
+		$pattern = sprintf('~<textarea\b[^>]*\bid=(["\'])%1$s\1[^>]*>.*?</textarea>|<input\b[^>]*\bid=(["\'])%1$s\2[^>]*>~s', preg_quote($inputId, '~'));
+
+		return (string) preg_replace($pattern, '$0' . $counter, $html->get_updated_html(), 1);
 	}
 }
