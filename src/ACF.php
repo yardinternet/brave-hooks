@@ -62,32 +62,33 @@ class ACF
 	#[Action('acf/render_field/type=url', 8)]
 	public function startAutocompleteBuffer(array $field): void
 	{
-		if (! is_string($field['autocomplete'] ?? null) || '' === $field['autocomplete']) {
+		$autocomplete = $field['autocomplete'] ?? null;
+
+		if (! is_string($autocomplete) || '' === $autocomplete) {
 			return;
 		}
 
-		$this->bufferingAutocomplete = ob_start();
+		$this->bufferingAutocomplete = ob_start(function (string $buffer) use ($autocomplete): string {
+			$html = new WP_HTML_Tag_Processor($buffer);
+
+			if ($html->next_tag(['tag_name' => 'INPUT'])) {
+				$html->set_attribute('autocomplete', $autocomplete);
+			}
+
+			return $html->get_updated_html();
+		});
 	}
 
-	/**
-	 * @param array<string, mixed> $field
-	 */
 	#[Action('acf/render_field/type=text', 10)]
 	#[Action('acf/render_field/type=email', 10)]
 	#[Action('acf/render_field/type=url', 10)]
-	public function addAutocompleteAttribute(array $field): void
+	public function endAutocompleteBuffer(): void
 	{
 		if (! $this->bufferingAutocomplete) {
 			return;
 		}
 
 		$this->bufferingAutocomplete = false;
-		$html = new WP_HTML_Tag_Processor((string) ob_get_clean());
-
-		if ($html->next_tag(['tag_name' => 'INPUT']) && is_string($field['autocomplete'])) {
-			$html->set_attribute('autocomplete', $field['autocomplete']);
-		}
-
-		echo $html->get_updated_html();
+		ob_end_flush();
 	}
 }
