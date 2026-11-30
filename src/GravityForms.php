@@ -440,6 +440,8 @@ class GravityForms
 	/**
 	 * A11y: link the character counter to its field. Gravity Forms' script reuses an existing
 	 * counter <div>, so it is rendered here with an id that the field's aria-describedby references.
+	 *
+	 * @since 3.6.0
 	 */
 	#[Filter('gform_field_content')]
 	public function linkTextCounter(string $content, GF_Field $field): string

@@ -56,6 +56,8 @@ class ACF
 	 * ACF has no filter for these attributes, so its render (priority 9) is buffered.
 	 *
 	 * @param array<string, mixed> $field
+	 *
+	 * @since 3.6.0
 	 */
 	#[Action('acf/render_field/type=text', 8)]
 	#[Action('acf/render_field/type=email', 8)]
@@ -79,6 +81,9 @@ class ACF
 		});
 	}
 
+	/**
+	 * @since 3.6.0
+	 */
 	#[Action('acf/render_field/type=text', 10)]
 	#[Action('acf/render_field/type=email', 10)]
 	#[Action('acf/render_field/type=url', 10)]
