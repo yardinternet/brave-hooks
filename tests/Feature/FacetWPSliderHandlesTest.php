@@ -4,37 +4,22 @@ declare(strict_types=1);
 
 use Yard\Brave\Hooks\FacetWP;
 
-beforeEach(function () {
-	$helper = new class() {
-		public function get_facet_by_name(string $name): array|false
-		{
-			return 'prijs' === $name ? ['label' => 'Prijs'] : false;
-		}
-	};
-
-	$GLOBALS['fwpStub'] = (object) ['helper' => $helper];
-
-	if (! function_exists('FWP')) {
-		function FWP(): object
-		{
-			return $GLOBALS['fwpStub'];
-		}
-	}
-});
-
 it('names slider handles after the facet label', function () {
 	$output = (new FacetWP())->nameSliderHandles([
-		'settings' => ['prijs' => ['handle_attributes' => [['aria-label' => 'lower'], ['aria-label' => 'upper']]]],
+		'settings' => [
+			'labels' => ['prijs' => 'Prijs in BTW'],
+			'prijs' => ['handle_attributes' => [['aria-label' => 'lower'], ['aria-label' => 'upper']]],
+		],
 	]);
 
 	expect($output['settings']['prijs']['handle_attributes'])->toBe([
-		['aria-label' => 'Minimumprijs'],
-		['aria-label' => 'Maximumprijs'],
+		['aria-label' => 'Minimum Prijs in BTW'],
+		['aria-label' => 'Maximum Prijs in BTW'],
 	]);
 });
 
 it('leaves facets without slider handles alone', function () {
-	$settings = ['categorie' => ['show_expanded' => 'no'], 'pager' => 'not-an-array'];
+	$settings = ['labels' => ['categorie' => 'Categorie'], 'categorie' => ['show_expanded' => 'no'], 'pager' => 'not-an-array'];
 
 	expect((new FacetWP())->nameSliderHandles(['settings' => $settings])['settings'])->toBe($settings);
 });

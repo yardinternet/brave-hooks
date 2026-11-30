@@ -444,7 +444,7 @@ class GravityForms
 	#[Filter('gform_field_content')]
 	public function linkTextCounter(string $content, GF_Field $field): string
 	{
-		if (\is_admin() || ! is_numeric($field->maxLength) || (int) $field->maxLength <= 0) {
+		if (\GFCommon::is_form_editor() || \GFCommon::is_entry_detail() || ! is_numeric($field->maxLength) || (int) $field->maxLength <= 0) {
 			return $content;
 		}
 
