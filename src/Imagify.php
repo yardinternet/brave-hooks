@@ -10,6 +10,7 @@ use Yard\Hook\Filter;
 class Imagify
 {
 	#[Filter('imagify_auto_optimize_attachment')]
+	#[Filter('imagify_auto_optimize_optimized_attachment')]
 	public function doNotOptimizePDF(bool $optimize, int $attachmentID): bool
 	{
 		if (false === $optimize) {
