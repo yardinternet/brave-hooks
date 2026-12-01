@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [v3.6.1] - 2026-12-01
+
+-   Fix: also skip PDFs when Imagify re-optimises replaced media
+
 ## [v3.6.0] - 2026-11-30
 
 -   Feat: add the field's autocomplete setting to ACF text, email and url inputs
