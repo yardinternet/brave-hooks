@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [v3.6.2] - 2026-12-04
+
+-   Fix: delete Gravity Forms uploads that were stored under an older Deployer release
+
 ## [v3.6.1] - 2026-12-01
 
 -   Fix: also skip PDFs when Imagify re-optimises replaced media
