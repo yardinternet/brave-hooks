@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [v3.6.3] - 2026-12-04
+
+-   Fix: also delete Gravity Forms uploads encrypted by gravityforms-encryption
+
 ## [v3.6.2] - 2026-12-04
 
 -   Fix: delete Gravity Forms uploads that were stored under an older Deployer release
