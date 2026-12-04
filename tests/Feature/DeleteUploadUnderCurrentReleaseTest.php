@@ -11,24 +11,21 @@ if (! class_exists('GFFormsModel')) {
 		{
 			return '/data/www/site/releases/40/htdocs/wp-content/uploads/gravity_forms/';
 		}
-
-		public static function get_upload_url_root(): string
-		{
-			return 'https://example.nl/wp-content/uploads/gravity_forms/';
-		}
 	}
 }
 
 it('deletes an upload stored under an older release from the current one', function () {
 	expect((new GravityForms())->deleteUploadUnderCurrentRelease(
-		'/data/www/site/releases/31/htdocs/wp-content/uploads/gravity_forms/1-abc/2026/11/cv.pdf',
-		'https://example.nl/wp-content/uploads/gravity_forms/1-abc/2026/11/cv.pdf'
+		'/data/www/site/releases/31/htdocs/wp-content/uploads/gravity_forms/1-abc/2026/11/cv.pdf'
 	))->toBe('/data/www/site/releases/40/htdocs/wp-content/uploads/gravity_forms/1-abc/2026/11/cv.pdf');
 });
 
-it('keeps the path of a url outside the uploads', function () {
+it('moves the encrypted file gravityforms-encryption points to', function () {
 	expect((new GravityForms())->deleteUploadUnderCurrentRelease(
-		'/elsewhere/cv.pdf',
-		'https://other.nl/wp-content/uploads/gravity_forms/1-abc/2026/11/cv.pdf'
-	))->toBe('/elsewhere/cv.pdf');
+		'/data/www/site/releases/31/htdocs/wp-content/uploads/gravity_forms/1-abc/2026/11/6f1c0e9a2b7d'
+	))->toBe('/data/www/site/releases/40/htdocs/wp-content/uploads/gravity_forms/1-abc/2026/11/6f1c0e9a2b7d');
+});
+
+it('keeps a path outside the uploads', function () {
+	expect((new GravityForms())->deleteUploadUnderCurrentRelease('/elsewhere/cv.pdf'))->toBe('/elsewhere/cv.pdf');
 });

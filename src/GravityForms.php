@@ -417,19 +417,21 @@ class GravityForms
 	/**
 	 * GF stores each upload's absolute path, and WP_CONTENT_DIR is a realpath, so that path names the
 	 * Deployer release it was uploaded under (releases/31/...). After a deploy GF refuses to delete
-	 * outside the current release, so the file stays behind. Uploads are shared, so derive the path
-	 * from the URL against the current upload root instead.
+	 * outside the current release, so the file stays behind. Uploads are shared, so move the path to
+	 * the current upload root. From the path, not the URL: gravityforms-encryption swaps in the
+	 * encrypted file's path on this filter, while its URL still names the original file.
 	 */
-	#[Filter('gform_file_path_pre_delete_file')]
-	public function deleteUploadUnderCurrentRelease(string $filePath, string $url): string
+	#[Filter('gform_file_path_pre_delete_file', 20)]
+	public function deleteUploadUnderCurrentRelease(string $filePath): string
 	{
-		$urlRoot = \GFFormsModel::get_upload_url_root();
+		$marker = '/uploads/gravity_forms/';
+		$position = strrpos($filePath, $marker);
 
-		if (! is_string($urlRoot) || '' === $urlRoot || ! str_starts_with($url, $urlRoot)) {
+		if (false === $position) {
 			return $filePath;
 		}
 
-		return \GFFormsModel::get_upload_root() . substr($url, strlen($urlRoot));
+		return \GFFormsModel::get_upload_root() . substr($filePath, $position + strlen($marker));
 	}
 
 	/**
