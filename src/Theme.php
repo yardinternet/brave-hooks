@@ -307,4 +307,10 @@ class Theme
 	{
 		return false;
 	}
+
+	#[Filter('wp_enable_random_content_redirect')]
+	public function disableRandomContentRedirect(): bool
+	{
+		return false;
+	}
 }
