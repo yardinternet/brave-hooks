@@ -38,7 +38,6 @@ class OpenIDConnect
 		return $user;
 	}
 
-
 	#[Filter('openid-connect-generic-client-redirect-to')]
 	public function setRedirectTo(): string
 	{
