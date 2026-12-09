@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Yard\Brave\Hooks;
 
-use Illuminate\Support\Arr;
 use Yard\Hook\Action;
 
 class ExternalScripts
 {
 	public const COOKIEYES_DATA_ATTRIBUTE = 'data-cookieyes';
 	public const COOKIEYES_ANALYTICS_CATEGORY = 'cookieyes-analytics';
-
 
 	#[Action('wp_footer')]
 	public function addSiteImprove(): void
@@ -22,7 +20,7 @@ class ExternalScripts
 
 		wp_print_script_tag([
 			'src' => sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', config('external_scripts.site_improve.id', null)),
-			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY
+			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
 		]);
 	}
 
@@ -57,7 +55,7 @@ class ExternalScripts
 		wp_print_script_tag([
 			'src' => sprintf('https://analytics.silktide.com/%s.js', $silktideId),
 			'async' => true,
-			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY
+			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
 		]);
 		wp_print_inline_script_tag(
 			"(function (s,i,l,k,y) {
@@ -65,11 +63,11 @@ class ExternalScripts
 				s[l] = s[l] || [];
 				s[k] = function(e, p) { p = p || {}; p.event = e; s[l].push(p); };
 				s[k]('page_load');
-			})(window, 'stConfig', 'stEvents', 'silktide', {});"
-		,
-		[
-			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY
-		]);
+			})(window, 'stConfig', 'stEvents', 'silktide', {});",
+			[
+				self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
+			]
+		);
 	}
 
 	#[Action('wp_footer')]
@@ -88,9 +86,9 @@ class ExternalScripts
 					'enabled' => true,
 					'documentCls' => 'monsido_download',
 					'documentIgnoreCls' => 'monsido_ignore_download',
-					'documentExt' => ['.docx', '.pdf']
-				]
-			]
+					'documentExt' => ['.docx', '.pdf'],
+				],
+			],
 		];
 		// TODO: config overschrijfbaar maken
 
@@ -113,7 +111,8 @@ class ExternalScripts
 		$gtmId = config('external_scripts.gtm.id', null);
 
 		$gtmIdJson = wp_json_encode((string) $gtmId);
-		wp_print_inline_script_tag(<<<JS
+		wp_print_inline_script_tag(
+			<<<JS
 			window.dataLayer = window.dataLayer || [];
 			function gtag(){dataLayer.push(arguments);}
 			gtag('js', new Date());
@@ -125,7 +124,7 @@ class ExternalScripts
 		wp_print_script_tag([
 			'src' => add_query_arg(['id' => $gtmId], 'https://www.googletagmanager.com/gtag/js'),
 			'async' => true,
-			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY
+			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
 		]);
 	}
 }
