@@ -38,12 +38,6 @@ class OpenIDConnect
 		return $user;
 	}
 
-	#[Filter('site_url')]
-	public function setCorrectRedirectUrl(string $url): string
-	{
-		//https://github.com/oidc-wp/openid-connect-generic/pull/341
-		return str_replace('/wp/openid-connect-authorize', '/openid-connect-authorize', $url);
-	}
 
 	#[Filter('openid-connect-generic-client-redirect-to')]
 	public function setRedirectTo(): string
