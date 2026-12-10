@@ -10,6 +10,9 @@ use Yard\Hook\Filter;
 #[Plugin('wordpress-simple-history/index.php')]
 class SimpleHistory
 {
+	private const YARD_EMAIL_DOMAIN = '@yard.nl';
+	private const VIEW_HISTORY_CAPABILITY = 'yard_view_history';
+
 	#[Filter('simple_history/show_promo_boxes')]
 	public function hidePromoBoxes(): bool
 	{
@@ -24,12 +27,48 @@ class SimpleHistory
 		return $daysBeforePurge;
 	}
 
+	#[Filter('simple_history/view_history_capability')]
+	public function setViewHistoryCapability(): string
+	{
+		return self::VIEW_HISTORY_CAPABILITY;
+	}
+
+	#[Filter('simple_history/view_settings_capability')]
+	public function setViewSettingsCapability(): string
+	{
+		return 'manage_options';
+	}
+
 	/**
+	 * Matches on the email stored with each event instead of the user's current role,
+	 * so events stay hidden after a Yard account is demoted or deleted.
+	 *
+	 * @param array<int, string> $innerWhere
+	 *
 	 * @return array<int, string>
 	 */
-	#[Filter('simple_history/stealth_mode_allowed_emails')]
-	public function setAllowedEmails(): array
+	#[Filter('simple_history/log_query_inner_where_array')]
+	public function hideYardEvents(array $innerWhere): array
 	{
-		return ['@yard.nl'];
+		if ($this->isYardUser() || (defined('WP_CLI') && WP_CLI)) {
+			return $innerWhere;
+		}
+
+		global $wpdb;
+
+		$contextsTable = $wpdb->prefix . 'simple_history_contexts';
+
+		$innerWhere[] = (string) $wpdb->prepare(
+			"id NOT IN ( SELECT history_id FROM {$contextsTable} AS c WHERE c.key = %s AND c.value LIKE %s )",
+			'_user_email',
+			'%' . $wpdb->esc_like(self::YARD_EMAIL_DOMAIN)
+		);
+
+		return $innerWhere;
+	}
+
+	private function isYardUser(): bool
+	{
+		return str_ends_with(strtolower(wp_get_current_user()->user_email), self::YARD_EMAIL_DOMAIN);
 	}
 }
