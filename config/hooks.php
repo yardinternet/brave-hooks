@@ -24,6 +24,7 @@ return [
 	'security' => Yard\Brave\Hooks\Security::class,
 	'seopress' => Yard\Brave\Hooks\SEOPress::class,
 	'simple-history' => Yard\Brave\Hooks\SimpleHistory::class,
+	'simple-multisite-crosspost' => Yard\Brave\Hooks\SimpleMultisiteCrosspost::class,
 	'user' => Yard\Brave\Hooks\User::class,
 	'warden' => Yard\Brave\Hooks\Warden::class,
 	'weglot' => Yard\Brave\Hooks\Weglot::class,
