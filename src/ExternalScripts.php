@@ -40,6 +40,7 @@ class ExternalScripts
 		$this->printGtag();
 		$this->printTagManager();
 		$this->printMatomo();
+		$this->printHotjar();
 	}
 
 	private function printSiteimprove(): void
@@ -165,6 +166,25 @@ class ExternalScripts
 		}
 
 		return rtrim($url, '/') . '/';
+	}
+
+	private function printHotjar(): void
+	{
+		$id = $this->id('hotjar');
+		if (null === $id) {
+			return;
+		}
+
+		$settings = <<<'JS'
+			window.hj = window.hj || function () { (hj.q = hj.q || []).push(arguments); };
+			window._hjSettings = {hjid: %s, hjsv: 6};
+			JS;
+
+		wp_print_inline_script_tag(sprintf($settings, wp_json_encode($id)));
+		$this->printConsentScript(
+			sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id)),
+			$this->category('hotjar')
+		);
 	}
 
 	private function id(string $name): ?string

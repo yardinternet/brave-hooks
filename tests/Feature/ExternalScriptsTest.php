@@ -110,6 +110,15 @@ it('skips matomo without a url', function () {
 	expect(externalScriptsOutput())->toBe('');
 });
 
+it('loads hotjar behind analytics consent', function () {
+	mockExternalScriptsConfig(['hotjar.enabled' => true, 'hotjar.id' => '123456']);
+
+	expect(externalScriptsOutput())
+		->toContain('window._hjSettings = {hjid: "123456", hjsv: 6};')
+		->toContain(CONSENT_ANALYTICS)
+		->toContain('script.src = "https:\/\/static.hotjar.com\/c\/hotjar-123456.js?sv=6"');
+});
+
 /**
  * @param array<string, mixed> $items keys without the `external-scripts.` prefix
  */
