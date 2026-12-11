@@ -12,14 +12,14 @@ class ExternalScripts
 	public const COOKIEYES_ANALYTICS_CATEGORY = 'cookieyes-analytics';
 
 	#[Action('wp_footer')]
-	public function addSiteImprove(): void
+	public function addSiteimprove(): void
 	{
-		if (! config('external-scripts.site_improve.enabled', false) || null === config('external-scripts.site_improve.id', null)) {
+		if (! config('external-scripts.siteimprove.enabled', false) || null === config('external-scripts.siteimprove.id', null)) {
 			return;
 		}
 
 		wp_print_script_tag([
-			'src' => sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', config('external-scripts.site_improve.id', null)),
+			'src' => sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', config('external-scripts.siteimprove.id', null)),
 			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
 		]);
 	}
