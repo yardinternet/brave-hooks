@@ -88,6 +88,28 @@ it('loads tag manager behind analytics consent', function () {
 		->toContain('script.src = "https:\/\/www.googletagmanager.com\/gtm.js?id=GTM-ABC123"');
 });
 
+it('loads matomo behind analytics consent', function () {
+	mockExternalScriptsConfig(['matomo.enabled' => true, 'matomo.id' => '7', 'matomo.url' => 'https://example.matomo.cloud']);
+
+	expect(externalScriptsOutput())
+		->toContain('_paq.push([\'setTrackerUrl\', "https:\/\/example.matomo.cloud\/matomo.php"]);')
+		->toContain('_paq.push([\'setSiteId\', "7"]);')
+		->toContain(CONSENT_ANALYTICS)
+		->toContain('script.src = "https:\/\/example.matomo.cloud\/matomo.js"');
+});
+
+it('skips matomo without an https url', function () {
+	mockExternalScriptsConfig(['matomo.enabled' => true, 'matomo.id' => '7', 'matomo.url' => 'http://example.matomo.cloud/']);
+
+	expect(externalScriptsOutput())->toBe('');
+});
+
+it('skips matomo without a url', function () {
+	mockExternalScriptsConfig(['matomo.enabled' => true, 'matomo.id' => '7']);
+
+	expect(externalScriptsOutput())->toBe('');
+});
+
 /**
  * @param array<string, mixed> $items keys without the `external-scripts.` prefix
  */

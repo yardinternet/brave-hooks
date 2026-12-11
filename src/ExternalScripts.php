@@ -39,6 +39,7 @@ class ExternalScripts
 		$this->printMonsido();
 		$this->printGtag();
 		$this->printTagManager();
+		$this->printMatomo();
 	}
 
 	private function printSiteimprove(): void
@@ -134,6 +135,36 @@ class ExternalScripts
 			add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js'),
 			$this->category('tagmanager')
 		);
+	}
+
+	private function printMatomo(): void
+	{
+		$id = $this->id('matomo');
+		$url = $this->matomoUrl();
+		if (null === $id || null === $url) {
+			return;
+		}
+
+		$tracker = <<<'JS'
+			var _paq = window._paq = window._paq || [];
+			_paq.push(['trackPageView']);
+			_paq.push(['enableLinkTracking']);
+			_paq.push(['setTrackerUrl', %s]);
+			_paq.push(['setSiteId', %s]);
+			JS;
+
+		wp_print_inline_script_tag(sprintf($tracker, wp_json_encode($url . 'matomo.php'), wp_json_encode($id)));
+		$this->printConsentScript($url . 'matomo.js', $this->category('matomo'));
+	}
+
+	private function matomoUrl(): ?string
+	{
+		$url = config('external-scripts.matomo.url');
+		if (! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL) || 'https' !== parse_url($url, PHP_URL_SCHEME)) {
+			return null;
+		}
+
+		return rtrim($url, '/') . '/';
 	}
 
 	private function id(string $name): ?string
