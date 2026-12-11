@@ -47,13 +47,12 @@ class ExternalScripts
 	#[Action('wp_footer')]
 	public function addSilktide(): void
 	{
-		$silktideId = config('external_scripts.silktide.enid', null);
-		if (! $silktideId) {
+		if (! config('external_scripts.silktide.enabled', false) || null === config('external_scripts.silktide.id', null)) {
 			return;
 		}
 
 		wp_print_script_tag([
-			'src' => sprintf('https://analytics.silktide.com/%s.js', $silktideId),
+			'src' => sprintf('https://analytics.silktide.com/%s.js', config('external_scripts.silktide.id', null)),
 			'async' => true,
 			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
 		]);
