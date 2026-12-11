@@ -7,7 +7,6 @@ return [
 	'admin' => Yard\Brave\Hooks\Admin::class,
 	'authorization' => Yard\Brave\Hooks\Authorization::class,
 	'block-components' => Yard\Brave\Hooks\BlockComponents::class,
-	'cookie-yes' => Yard\Brave\Hooks\CookieYes::class,
 	'duplicate-post' => Yard\Brave\Hooks\DuplicatePost::class,
 	'elasticsearch' => Yard\Brave\Hooks\Elasticsearch::class,
 	'error-handling' => Yard\Brave\Hooks\ErrorHandling::class,
