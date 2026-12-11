@@ -8,6 +8,8 @@ const CONSENT_ANALYTICS = 'script.setAttribute("data-cookieyes", "cookieyes-anal
 
 beforeEach(function () {
 	WP_Mock::setUp();
+	// WP_Mock keeps the first mock of a function per test, so the environment is read at call time.
+	WP_Mock::userFunction('wp_get_environment_type', ['return' => fn () => $GLOBALS['externalScriptsEnvironment']]);
 });
 
 afterEach(function () {
@@ -51,6 +53,32 @@ it('loads monsido behind analytics consent', function () {
 		->toContain('script.src = "https:\/\/app-script.monsido.com\/v2\/monsido-script.js"');
 });
 
+it('prints on every environment by default', function () {
+	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc']);
+
+	expect(externalScriptsOutput('staging'))->toContain('clarity.ms');
+	expect(externalScriptsOutput('production'))->toContain('clarity.ms');
+});
+
+it('prints only on the environments a script lists', function () {
+	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.environments' => ['production', 'staging']]);
+
+	expect(externalScriptsOutput('staging'))->toContain('clarity.ms');
+	expect(externalScriptsOutput('development'))->toBe('');
+});
+
+it('loads a script behind the category it lists', function () {
+	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.category' => 'performance']);
+
+	expect(externalScriptsOutput())->toContain('script.setAttribute("data-cookieyes", "cookieyes-performance")');
+});
+
+it('falls back to the default category for an unknown one', function () {
+	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.category' => 'marketing']);
+
+	expect(externalScriptsOutput())->toContain(CONSENT_ANALYTICS);
+});
+
 /**
  * @param array<string, mixed> $items keys without the `external-scripts.` prefix
  */
@@ -61,8 +89,9 @@ function mockExternalScriptsConfig(array $items): void
 	]);
 }
 
-function externalScriptsOutput(): string
+function externalScriptsOutput(string $environment = 'production'): string
 {
+	$GLOBALS['externalScriptsEnvironment'] = $environment;
 	WP_Mock::userFunction('wp_json_encode', ['return' => fn (mixed $data) => json_encode($data)]);
 	WP_Mock::userFunction('add_query_arg', ['return' => fn (array $args, string $url) => $url . '?' . http_build_query($args)]);
 	WP_Mock::userFunction('wp_print_inline_script_tag', ['return' => function (string $script) {
