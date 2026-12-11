@@ -11,7 +11,7 @@
 - [x] Load plugin-specific hooks only when the plugin is active
 
 ## Installation
-   
+
 1. Install this package with Composer:
 
     ```sh
@@ -56,6 +56,10 @@ class ACF
 ```
 
 The attribute is repeatable: with several `#[Plugin]` attributes the hooks are registered when any of the plugins is active.
+
+### SEOPress broken-links scan
+
+SEOPress Pro runs its broken-links scan in WP-Cron batches of 5 posts. With `DISABLE_WP_CRON` and a system cron that runs every few minutes, that is one batch per pass. When [Action Scheduler](https://actionscheduler.org/) is loaded (through WooCommerce or an activated `action-scheduler` plugin), the batches are chained through it instead, so the scan runs without waiting for the next cron pass. Without Action Scheduler the scan keeps using WP-Cron.
 
 ## About us
 

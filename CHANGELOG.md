@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [NEXT]
+
+-   Feat: run the SEOPress broken-links scan batches through Action Scheduler
+
 ## [v3.6.3] - 2026-12-04
 
 -   Fix: also delete Gravity Forms uploads encrypted by gravityforms-encryption

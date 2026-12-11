@@ -68,4 +68,24 @@ namespace {
 		{
 		}
 	}
+
+	/**
+	 * @param array<mixed> $args
+	 */
+	function as_enqueue_async_action(string $hook, array $args = [], string $group = '', bool $unique = false, int $priority = 10): int
+	{
+	}
+
+	/**
+	 * @param array<string, mixed> $args
+	 *
+	 * @return array<int, mixed>
+	 */
+	function as_get_scheduled_actions(array $args = [], string $return_format = OBJECT): array
+	{
+	}
+
+	function seopress_broken_links_run_task_fn(int $offset = 0, bool $is_new = false): void
+	{
+	}
 }
