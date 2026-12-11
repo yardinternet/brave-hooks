@@ -128,6 +128,15 @@ it('loads meta pixel behind advertisement consent', function () {
 		->toContain('script.src = "https:\/\/connect.facebook.net\/en_US\/fbevents.js"');
 });
 
+it('loads linkedin behind advertisement consent', function () {
+	mockExternalScriptsConfig(['linkedin.enabled' => true, 'linkedin.id' => '654321']);
+
+	expect(externalScriptsOutput())
+		->toContain('window._linkedin_partner_id = "654321";')
+		->toContain('script.setAttribute("data-cookieyes", "cookieyes-advertisement")')
+		->toContain('script.src = "https:\/\/snap.licdn.com\/li.lms-analytics\/insight.min.js"');
+});
+
 /**
  * @param array<string, mixed> $items keys without the `external-scripts.` prefix
  */

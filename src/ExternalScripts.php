@@ -42,6 +42,7 @@ class ExternalScripts
 		$this->printMatomo();
 		$this->printHotjar();
 		$this->printMetaPixel();
+		$this->printLinkedIn();
 	}
 
 	private function printSiteimprove(): void
@@ -215,6 +216,26 @@ class ExternalScripts
 		$this->printConsentScript(
 			'https://connect.facebook.net/en_US/fbevents.js',
 			$this->category('meta-pixel', self::COOKIEYES_ADVERTISEMENT_CATEGORY)
+		);
+	}
+
+	private function printLinkedIn(): void
+	{
+		$id = $this->id('linkedin');
+		if (null === $id) {
+			return;
+		}
+
+		$partner = <<<'JS'
+			window._linkedin_partner_id = %s;
+			window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+			window._linkedin_data_partner_ids.push(window._linkedin_partner_id);
+			JS;
+
+		wp_print_inline_script_tag(sprintf($partner, wp_json_encode($id)));
+		$this->printConsentScript(
+			'https://snap.licdn.com/li.lms-analytics/insight.min.js',
+			$this->category('linkedin', self::COOKIEYES_ADVERTISEMENT_CATEGORY)
 		);
 	}
 
