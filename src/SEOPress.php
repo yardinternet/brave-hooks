@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Yard\Brave\Hooks;
 
 use Yard\Brave\Hooks\Traits\ParentPage;
+use Yard\Hook\Action;
 use Yard\Hook\Filter;
 
 #[Plugin('wp-seopress-pro/seopress-pro.php')]
 class SEOPress
 {
 	use ParentPage;
+
+	public const BROKEN_LINKS_HOOK = 'brave_seopress_broken_links_batch';
+	public const BROKEN_LINKS_GROUP = 'seopress-broken-links';
 
 	/**
 	 * @param array<int, array<int, mixed>> $breadcrumbs
@@ -149,5 +153,61 @@ class SEOPress
 		}
 
 		return $settings;
+	}
+
+	#[Filter('pre_schedule_event')]
+	public function queueBrokenLinksBatch(mixed $pre, object $event): mixed
+	{
+		if (! is_null($pre) || 'seopress_broken_links_run_task_cron' !== ($event->hook ?? null) || ! function_exists('as_enqueue_async_action')) {
+			return $pre;
+		}
+
+		$pending = as_get_scheduled_actions([
+			'hook' => self::BROKEN_LINKS_HOOK,
+			'group' => self::BROKEN_LINKS_GROUP,
+			'status' => 'pending',
+			'per_page' => 1,
+		], 'ids');
+
+		if (empty($pending)) {
+			as_enqueue_async_action(self::BROKEN_LINKS_HOOK, [], self::BROKEN_LINKS_GROUP);
+		}
+
+		return true;
+	}
+
+	/**
+	 * SEOPress' cancel only removes WP-Cron events and its batch function does not check whether the scan still runs.
+	 */
+	#[Action(self::BROKEN_LINKS_HOOK)]
+	public function runBrokenLinksBatch(): void
+	{
+		if (1 !== (int) get_option('seopress_pro_broken_links_running', 0) || ! function_exists('seopress_broken_links_run_task_fn')) {
+			return;
+		}
+
+		seopress_broken_links_run_task_fn((int) get_option('seopress_pro_broken_links_offset', 0));
+	}
+
+	/**
+	 * Between system cron passes the heartbeat is always stale, and the watchdog would start a batch next to the Action Scheduler chain.
+	 */
+	#[Filter('seopress_broken_links_watchdog_stale_seconds')]
+	public function brokenLinksWatchdogStaleSeconds(int $seconds): int
+	{
+		if (! function_exists('as_enqueue_async_action')) {
+			return $seconds;
+		}
+
+		return max($seconds, 15 * MINUTE_IN_SECONDS);
+	}
+
+	/**
+	 * Lets one system cron pass work through several batches instead of stopping after 30 seconds.
+	 */
+	#[Filter('action_scheduler_queue_runner_time_limit')]
+	public function actionSchedulerTimeLimit(int $seconds): int
+	{
+		return max($seconds, 120);
 	}
 }
