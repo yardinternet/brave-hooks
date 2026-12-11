@@ -14,12 +14,12 @@ class ExternalScripts
 	#[Action('wp_footer')]
 	public function addSiteImprove(): void
 	{
-		if (! config('external_scripts.site_improve.enabled', false) || null === config('external_scripts.site_improve.id', null)) {
+		if (! config('external-scripts.site_improve.enabled', false) || null === config('external-scripts.site_improve.id', null)) {
 			return;
 		}
 
 		wp_print_script_tag([
-			'src' => sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', config('external_scripts.site_improve.id', null)),
+			'src' => sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', config('external-scripts.site_improve.id', null)),
 			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
 		]);
 	}
@@ -27,11 +27,11 @@ class ExternalScripts
 	#[Action('wp_footer')]
 	public function addClarity(): void
 	{
-		if (! config('external_scripts.clarity.enabled', false) || null === config('external_scripts.clarity.id', null)) {
+		if (! config('external-scripts.clarity.enabled', false) || null === config('external-scripts.clarity.id', null)) {
 			return;
 		}
 
-		$clarityId = wp_json_encode((string) config('external_scripts.clarity.id', null));
+		$clarityId = wp_json_encode((string) config('external-scripts.clarity.id', null));
 
 		$scriptContent = <<<JS
 			(function(c,l,a,r,i,t,y){
@@ -47,12 +47,12 @@ class ExternalScripts
 	#[Action('wp_footer')]
 	public function addSilktide(): void
 	{
-		if (! config('external_scripts.silktide.enabled', false) || null === config('external_scripts.silktide.id', null)) {
+		if (! config('external-scripts.silktide.enabled', false) || null === config('external-scripts.silktide.id', null)) {
 			return;
 		}
 
 		wp_print_script_tag([
-			'src' => sprintf('https://analytics.silktide.com/%s.js', config('external_scripts.silktide.id', null)),
+			'src' => sprintf('https://analytics.silktide.com/%s.js', config('external-scripts.silktide.id', null)),
 			'async' => true,
 			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
 		]);
@@ -72,12 +72,12 @@ class ExternalScripts
 	#[Action('wp_footer')]
 	public function addMonsido(): void
 	{
-		if (! config('external_scripts.monsido.enabled', false) || null === config('external_scripts.monsido.id', null)) {
+		if (! config('external-scripts.monsido.enabled', false) || null === config('external-scripts.monsido.id', null)) {
 			return;
 		}
 
 		$monsidoConfig = [
-			'token' => config('external_scripts.monsido.id', null),
+			'token' => config('external-scripts.monsido.id', null),
 			'statistics' => [
 				'enabled' => true,
 				'cookieLessTracking' => true,
@@ -92,7 +92,7 @@ class ExternalScripts
 		// TODO: config overschrijfbaar maken
 
 		wp_print_inline_script_tag(
-			sprintf('window._monsido = window._monsido || %s', wp_json_encode($monsidoConfig)) . ';' . PHP_EOL
+			sprintf('window._monsido = window._monsido || %s', wp_json_encode($monsidoConfig, JSON_PRETTY_PRINT)) . ';' . PHP_EOL
 		);
 		wp_print_script_tag([
 			'src' => 'https://app-script.monsido.com/v2/monsido-script.js',
@@ -103,11 +103,11 @@ class ExternalScripts
 	#[Action('wp_footer')]
 	public function addGoogleTagManager(): void
 	{
-		if (! config('external_scripts.gtm.enabled', false) || null === config('external_scripts.gtm.id', null)) {
+		if (! config('external-scripts.gtm.enabled', false) || null === config('external-scripts.gtm.id', null)) {
 			return;
 		}
 
-		$gtmId = config('external_scripts.gtm.id', null);
+		$gtmId = config('external-scripts.gtm.id', null);
 
 		$gtmIdJson = wp_json_encode((string) $gtmId);
 		wp_print_inline_script_tag(
