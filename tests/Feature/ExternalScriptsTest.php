@@ -119,6 +119,15 @@ it('loads hotjar behind analytics consent', function () {
 		->toContain('script.src = "https:\/\/static.hotjar.com\/c\/hotjar-123456.js?sv=6"');
 });
 
+it('loads meta pixel behind advertisement consent', function () {
+	mockExternalScriptsConfig(['meta-pixel.enabled' => true, 'meta-pixel.id' => '1234567890']);
+
+	expect(externalScriptsOutput())
+		->toContain('fbq(\'init\', "1234567890");')
+		->toContain('script.setAttribute("data-cookieyes", "cookieyes-advertisement")')
+		->toContain('script.src = "https:\/\/connect.facebook.net\/en_US\/fbevents.js"');
+});
+
 /**
  * @param array<string, mixed> $items keys without the `external-scripts.` prefix
  */

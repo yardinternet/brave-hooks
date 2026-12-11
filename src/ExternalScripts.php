@@ -41,6 +41,7 @@ class ExternalScripts
 		$this->printTagManager();
 		$this->printMatomo();
 		$this->printHotjar();
+		$this->printMetaPixel();
 	}
 
 	private function printSiteimprove(): void
@@ -184,6 +185,36 @@ class ExternalScripts
 		$this->printConsentScript(
 			sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id)),
 			$this->category('hotjar')
+		);
+	}
+
+	private function printMetaPixel(): void
+	{
+		$id = $this->id('meta-pixel');
+		if (null === $id) {
+			return;
+		}
+
+		// The vendor snippet also injects fbevents.js itself; that part is left to the consent loader.
+		$queue = <<<'JS'
+			if (! window.fbq) {
+				const fbq = window.fbq = function () {
+					fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments);
+				};
+				window._fbq = window._fbq || fbq;
+				fbq.push = fbq;
+				fbq.loaded = true;
+				fbq.version = '2.0';
+				fbq.queue = [];
+			}
+			fbq('init', %s);
+			fbq('track', 'PageView');
+			JS;
+
+		wp_print_inline_script_tag(sprintf($queue, wp_json_encode($id)));
+		$this->printConsentScript(
+			'https://connect.facebook.net/en_US/fbevents.js',
+			$this->category('meta-pixel', self::COOKIEYES_ADVERTISEMENT_CATEGORY)
 		);
 	}
 
