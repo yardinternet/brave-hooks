@@ -79,6 +79,15 @@ it('falls back to the default category for an unknown one', function () {
 	expect(externalScriptsOutput())->toContain(CONSENT_ANALYTICS);
 });
 
+it('loads tag manager behind analytics consent', function () {
+	mockExternalScriptsConfig(['tagmanager.enabled' => true, 'tagmanager.id' => 'GTM-ABC123']);
+
+	expect(externalScriptsOutput())
+		->toContain("window.dataLayer.push({'gtm.start'")
+		->toContain(CONSENT_ANALYTICS)
+		->toContain('script.src = "https:\/\/www.googletagmanager.com\/gtm.js?id=GTM-ABC123"');
+});
+
 /**
  * @param array<string, mixed> $items keys without the `external-scripts.` prefix
  */

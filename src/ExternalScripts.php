@@ -38,6 +38,7 @@ class ExternalScripts
 		$this->printSilktide();
 		$this->printMonsido();
 		$this->printGtag();
+		$this->printTagManager();
 	}
 
 	private function printSiteimprove(): void
@@ -118,6 +119,20 @@ class ExternalScripts
 		$this->printConsentScript(
 			add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js'),
 			$this->category('gtm')
+		);
+	}
+
+	private function printTagManager(): void
+	{
+		$id = $this->id('tagmanager');
+		if (null === $id) {
+			return;
+		}
+
+		wp_print_inline_script_tag("window.dataLayer = window.dataLayer || [];\nwindow.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});");
+		$this->printConsentScript(
+			add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js'),
+			$this->category('tagmanager')
 		);
 	}
 
