@@ -50,7 +50,9 @@ class ExternalScripts
 			return;
 		}
 
-		$this->printConsentScript('siteimprove', sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id)));
+		$src = sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id));
+
+		$this->printConsentScript('siteimprove', $src);
 	}
 
 	private function printClarity(): void
@@ -60,8 +62,13 @@ class ExternalScripts
 			return;
 		}
 
-		wp_print_inline_script_tag('window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};');
-		$this->printConsentScript('clarity', 'https://www.clarity.ms/tag/' . rawurlencode($id));
+		$src = 'https://www.clarity.ms/tag/' . rawurlencode($id);
+		$snippet = <<<'JS'
+			window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
+			JS;
+
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('clarity', $src);
 	}
 
 	private function printSilktide(): void
@@ -71,17 +78,18 @@ class ExternalScripts
 			return;
 		}
 
-		$this->printConsentScript('silktide', sprintf('https://analytics.silktide.com/%s.js', rawurlencode($id)));
-		wp_print_inline_script_tag(
-			<<<'JS'
+		$src = sprintf('https://analytics.silktide.com/%s.js', rawurlencode($id));
+		$snippet = <<<'JS'
 			(function (s,i,l,k,y) {
 				s[i] = s[i] || y;
 				s[l] = s[l] || [];
 				s[k] = function(e, p) { p = p || {}; p.event = e; s[l].push(p); };
 				s[k]('page_load');
 			})(window, 'stConfig', 'stEvents', 'silktide', {});
-			JS
-		);
+			JS;
+
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('silktide', $src);
 	}
 
 	private function printMonsido(): void
@@ -91,10 +99,14 @@ class ExternalScripts
 			return;
 		}
 
-		$monsidoConfig = ['token' => $id, 'statistics' => self::MONSIDO_STATISTICS];
+		$src = 'https://app-script.monsido.com/v2/monsido-script.js';
+		$config = wp_json_encode(['token' => $id, 'statistics' => self::MONSIDO_STATISTICS]);
+		$snippet = <<<JS
+			window._monsido = window._monsido || {$config};
+			JS;
 
-		wp_print_inline_script_tag(sprintf('window._monsido = window._monsido || %s;', wp_json_encode($monsidoConfig)));
-		$this->printConsentScript('monsido', 'https://app-script.monsido.com/v2/monsido-script.js');
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('monsido', $src);
 	}
 
 	private function printGtag(): void
@@ -104,15 +116,17 @@ class ExternalScripts
 			return;
 		}
 
-		$dataLayer = <<<'JS'
+		$src = add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js');
+		$id = wp_json_encode($id);
+		$snippet = <<<JS
 			window.dataLayer = window.dataLayer || [];
 			function gtag() { dataLayer.push(arguments); }
 			gtag('js', new Date());
-			gtag('config', %s);
+			gtag('config', {$id});
 			JS;
 
-		wp_print_inline_script_tag(sprintf($dataLayer, wp_json_encode($id)));
-		$this->printConsentScript('gtm', add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js'));
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('gtm', $src);
 	}
 
 	private function printTagManager(): void
@@ -122,8 +136,14 @@ class ExternalScripts
 			return;
 		}
 
-		wp_print_inline_script_tag("window.dataLayer = window.dataLayer || [];\nwindow.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});");
-		$this->printConsentScript('tagmanager', add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js'));
+		$src = add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js');
+		$snippet = <<<'JS'
+			window.dataLayer = window.dataLayer || [];
+			window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+			JS;
+
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('tagmanager', $src);
 	}
 
 	private function printMatomo(): void
@@ -134,16 +154,19 @@ class ExternalScripts
 			return;
 		}
 
-		$tracker = <<<'JS'
+		$src = $url . 'matomo.js';
+		$trackerUrl = wp_json_encode($url . 'matomo.php');
+		$id = wp_json_encode($id);
+		$snippet = <<<JS
 			var _paq = window._paq = window._paq || [];
 			_paq.push(['trackPageView']);
 			_paq.push(['enableLinkTracking']);
-			_paq.push(['setTrackerUrl', %s]);
-			_paq.push(['setSiteId', %s]);
+			_paq.push(['setTrackerUrl', {$trackerUrl}]);
+			_paq.push(['setSiteId', {$id}]);
 			JS;
 
-		wp_print_inline_script_tag(sprintf($tracker, wp_json_encode($url . 'matomo.php'), wp_json_encode($id)));
-		$this->printConsentScript('matomo', $url . 'matomo.js');
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('matomo', $src);
 	}
 
 	private function matomoUrl(): ?string
@@ -166,13 +189,15 @@ class ExternalScripts
 			return;
 		}
 
-		$settings = <<<'JS'
+		$src = sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id));
+		$id = wp_json_encode($id);
+		$snippet = <<<JS
 			window.hj = window.hj || function () { (hj.q = hj.q || []).push(arguments); };
-			window._hjSettings = {hjid: %s, hjsv: 6};
+			window._hjSettings = {hjid: {$id}, hjsv: 6};
 			JS;
 
-		wp_print_inline_script_tag(sprintf($settings, wp_json_encode($id)));
-		$this->printConsentScript('hotjar', sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id)));
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('hotjar', $src);
 	}
 
 	private function printMetaPixel(): void
@@ -182,8 +207,10 @@ class ExternalScripts
 			return;
 		}
 
+		$src = 'https://connect.facebook.net/en_US/fbevents.js';
+		$id = wp_json_encode($id);
 		// The vendor snippet also injects fbevents.js itself; that part is left to the consent loader.
-		$queue = <<<'JS'
+		$snippet = <<<JS
 			if (! window.fbq) {
 				const fbq = window.fbq = function () {
 					fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments);
@@ -194,12 +221,12 @@ class ExternalScripts
 				fbq.version = '2.0';
 				fbq.queue = [];
 			}
-			fbq('init', %s);
+			fbq('init', {$id});
 			fbq('track', 'PageView');
 			JS;
 
-		wp_print_inline_script_tag(sprintf($queue, wp_json_encode($id)));
-		$this->printConsentScript('meta-pixel', 'https://connect.facebook.net/en_US/fbevents.js', self::COOKIEYES_ADVERTISEMENT_CATEGORY);
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('meta-pixel', $src, self::COOKIEYES_ADVERTISEMENT_CATEGORY);
 	}
 
 	private function printLinkedIn(): void
@@ -209,8 +236,10 @@ class ExternalScripts
 			return;
 		}
 
-		$partner = <<<'JS'
-			window._linkedin_partner_id = %s;
+		$src = 'https://snap.licdn.com/li.lms-analytics/insight.min.js';
+		$id = wp_json_encode($id);
+		$snippet = <<<JS
+			window._linkedin_partner_id = {$id};
 			window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
 			window._linkedin_data_partner_ids.push(window._linkedin_partner_id);
 			if (! window.lintrk) {
@@ -219,8 +248,8 @@ class ExternalScripts
 			}
 			JS;
 
-		wp_print_inline_script_tag(sprintf($partner, wp_json_encode($id)));
-		$this->printConsentScript('linkedin', 'https://snap.licdn.com/li.lms-analytics/insight.min.js', self::COOKIEYES_ADVERTISEMENT_CATEGORY);
+		wp_print_inline_script_tag($snippet);
+		$this->printConsentScript('linkedin', $src, self::COOKIEYES_ADVERTISEMENT_CATEGORY);
 	}
 
 	private function id(string $name): ?string
