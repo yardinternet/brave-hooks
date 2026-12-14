@@ -67,6 +67,13 @@ it('prints only on the environments a script lists', function () {
 	expect(externalScriptsOutput('development'))->toBe('');
 });
 
+it('accepts a single environment as string', function () {
+	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.environments' => 'production']);
+
+	expect(externalScriptsOutput('production'))->toContain('clarity.ms');
+	expect(externalScriptsOutput('staging'))->toBe('');
+});
+
 it('loads a script behind the category it lists', function () {
 	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.category' => 'performance']);
 

@@ -250,7 +250,7 @@ class ExternalScripts
 		}
 
 		$environments = config("external-scripts.{$name}.environments");
-		if (is_array($environments) && ! in_array(wp_get_environment_type(), $environments, true)) {
+		if (null !== $environments && ! in_array(wp_get_environment_type(), (array) $environments, true)) {
 			return null;
 		}
 
