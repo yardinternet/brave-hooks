@@ -48,10 +48,11 @@ class ExternalScripts
 
 	private function printSiteimprove(): void
 	{
-		$id = $this->id('siteimprove');
-		if (null === $id) {
+		if (! $this->shouldLoad('siteimprove')) {
 			return;
 		}
+
+		$id = $this->id('siteimprove');
 
 		$src = sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id));
 
@@ -60,10 +61,11 @@ class ExternalScripts
 
 	private function printClarity(): void
 	{
-		$id = $this->id('clarity');
-		if (null === $id) {
+		if (! $this->shouldLoad('clarity')) {
 			return;
 		}
+
+		$id = $this->id('clarity');
 
 		$src = 'https://www.clarity.ms/tag/' . rawurlencode($id);
 		$snippet = <<<'JS'
@@ -76,10 +78,11 @@ class ExternalScripts
 
 	private function printSilktide(): void
 	{
-		$id = $this->id('silktide');
-		if (null === $id) {
+		if (! $this->shouldLoad('silktide')) {
 			return;
 		}
+
+		$id = $this->id('silktide');
 
 		$src = sprintf('https://analytics.silktide.com/%s.js', rawurlencode($id));
 		$snippet = <<<'JS'
@@ -97,10 +100,11 @@ class ExternalScripts
 
 	private function printMonsido(): void
 	{
-		$id = $this->id('monsido');
-		if (null === $id) {
+		if (! $this->shouldLoad('monsido')) {
 			return;
 		}
+
+		$id = $this->id('monsido');
 
 		$src = 'https://app-script.monsido.com/v2/monsido-script.js';
 		$config = wp_json_encode(['token' => $id, 'statistics' => self::MONSIDO_STATISTICS]);
@@ -114,10 +118,11 @@ class ExternalScripts
 
 	private function printGtag(): void
 	{
-		$id = $this->id('gtm');
-		if (null === $id) {
+		if (! $this->shouldLoad('gtm')) {
 			return;
 		}
+
+		$id = $this->id('gtm');
 
 		$src = add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js');
 		$id = wp_json_encode($id);
@@ -134,10 +139,11 @@ class ExternalScripts
 
 	private function printTagManager(): void
 	{
-		$id = $this->id('tagmanager');
-		if (null === $id) {
+		if (! $this->shouldLoad('tagmanager')) {
 			return;
 		}
+
+		$id = $this->id('tagmanager');
 
 		$src = add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js');
 		$snippet = <<<'JS'
@@ -151,11 +157,16 @@ class ExternalScripts
 
 	private function printMatomo(): void
 	{
-		$id = $this->id('matomo');
-		$url = $this->matomoUrl();
-		if (null === $id || null === $url) {
+		if (! $this->shouldLoad('matomo')) {
 			return;
 		}
+
+		$url = $this->matomoUrl();
+		if (null === $url) {
+			return;
+		}
+
+		$id = $this->id('matomo');
 
 		$src = $url . 'matomo.js';
 		$trackerUrl = wp_json_encode($url . 'matomo.php');
@@ -187,10 +198,11 @@ class ExternalScripts
 
 	private function printHotjar(): void
 	{
-		$id = $this->id('hotjar');
-		if (null === $id) {
+		if (! $this->shouldLoad('hotjar')) {
 			return;
 		}
+
+		$id = $this->id('hotjar');
 
 		$src = sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id));
 		$id = wp_json_encode($id);
@@ -205,10 +217,11 @@ class ExternalScripts
 
 	private function printMetaPixel(): void
 	{
-		$id = $this->id('meta-pixel');
-		if (null === $id) {
+		if (! $this->shouldLoad('meta-pixel')) {
 			return;
 		}
+
+		$id = $this->id('meta-pixel');
 
 		$src = 'https://connect.facebook.net/en_US/fbevents.js';
 		$id = wp_json_encode($id);
@@ -234,10 +247,11 @@ class ExternalScripts
 
 	private function printLinkedIn(): void
 	{
-		$id = $this->id('linkedin');
-		if (null === $id) {
+		if (! $this->shouldLoad('linkedin')) {
 			return;
 		}
+
+		$id = $this->id('linkedin');
 
 		$src = 'https://snap.licdn.com/li.lms-analytics/insight.min.js';
 		$id = wp_json_encode($id);
@@ -255,23 +269,28 @@ class ExternalScripts
 		$this->printConsentScript('linkedin', $src, self::COOKIEYES_ADVERTISEMENT_CATEGORY);
 	}
 
-	private function id(string $name): ?string
+	private function shouldLoad(string $name): bool
 	{
-		if (! config("external-scripts.{$name}.enabled", false)) {
-			return null;
-		}
+		return $this->isEnabled($name) && $this->isOnAllowedEnvironment($name) && '' !== $this->id($name);
+	}
 
+	private function isEnabled(string $name): bool
+	{
+		return (bool) config("external-scripts.{$name}.enabled", false);
+	}
+
+	private function isOnAllowedEnvironment(string $name): bool
+	{
 		$environments = config("external-scripts.{$name}.environments");
-		if (null !== $environments && ! in_array(wp_get_environment_type(), (array) $environments, true)) {
-			return null;
-		}
 
+		return null === $environments || in_array(wp_get_environment_type(), (array) $environments, true);
+	}
+
+	private function id(string $name): string
+	{
 		$id = config("external-scripts.{$name}.id");
-		if (! is_string($id) && ! is_int($id)) {
-			return null;
-		}
 
-		return '' !== (string) $id ? (string) $id : null;
+		return is_string($id) || is_int($id) ? (string) $id : '';
 	}
 
 	/**
