@@ -84,7 +84,7 @@ return [
 
 Every script loads only after CookieYes consent, Monsido too although it is cookieless. Each script is created by a small inline loader with `data-cookieyes="cookieyes-<category>"`, so the browser cannot fetch it before CookieYes runs, and it loads on every page view once consent is given. Inline config stubs that make no request print without consent. Matomo is skipped when `url` is missing or not an https URL.
 
-An entry may set `category` to load behind another CookieYes category: `analytics`, `advertisement`, `functional` or `performance`. Meta Pixel and LinkedIn default to `advertisement`, the rest to `analytics`. An unknown value falls back to the script's default.
+An entry may set `category` to load behind another CookieYes category, by its slug (`analytics`, `advertisement`, `functional`, `performance` or one added in CookieYes). Meta Pixel and LinkedIn default to `advertisement`, the rest to `analytics`. A category the site's CookieYes does not have (or CookieYes is not active) loads nothing; the page prints a `console.warn` naming the script and the category instead.
 
 A site with a Content Security Policy has to allow the script hosts in its `config/csp.php`, otherwise the browser blocks them after consent.
 

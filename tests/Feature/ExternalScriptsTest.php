@@ -81,10 +81,13 @@ it('loads a script behind the category it lists', function () {
 	expect(externalScriptsOutput())->toContain('script.setAttribute("data-cookieyes", "cookieyes-performance")');
 });
 
-it('falls back to the default category for an unknown one', function () {
-	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.category' => 'marketing']);
+it('warns instead of loading a script whose category is not in cookieyes', function () {
+	mockExternalScriptsConfig(['meta-pixel.enabled' => true, 'meta-pixel.id' => '123', 'clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.category' => 'marketing']);
 
-	expect(externalScriptsOutput())->toContain(CONSENT_ANALYTICS);
+	expect(externalScriptsOutput(categories: ['analytics']))
+		->toContain('console.warn("[brave-hooks] clarity niet geladen: categorie \\"marketing\\" bestaat niet in CookieYes");')
+		->toContain('console.warn("[brave-hooks] meta-pixel niet geladen: categorie \\"advertisement\\" bestaat niet in CookieYes");')
+		->not->toContain('script.src');
 });
 
 it('loads tag manager behind analytics consent', function () {
@@ -164,7 +167,10 @@ function mockExternalScriptsConfig(array $items): void
 	]);
 }
 
-function externalScriptsOutput(string $environment = 'production'): string
+/**
+ * @param string[] $categories slugs of the CookieYes categories on the site
+ */
+function externalScriptsOutput(string $environment = 'production', array $categories = ['analytics', 'advertisement', 'functional', 'performance']): string
 {
 	$GLOBALS['externalScriptsEnvironment'] = $environment;
 	WP_Mock::userFunction('wp_json_encode', ['return' => fn (mixed $data) => json_encode($data)]);
@@ -174,7 +180,19 @@ function externalScriptsOutput(string $environment = 'production'): string
 	}]);
 
 	ob_start();
-	(new ExternalScripts())->printScripts();
+	(new class($categories) extends ExternalScripts {
+		/**
+		 * @param string[] $categories
+		 */
+		public function __construct(private array $categories)
+		{
+		}
+
+		protected function cookieYesCategories(): array
+		{
+			return $this->categories;
+		}
+	})->printScripts();
 
 	return (string) ob_get_clean();
 }

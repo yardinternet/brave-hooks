@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yard\Brave\Hooks;
 
+use CookieYes\Lite\Admin\Modules\Cookies\Includes\Category_Controller;
 use Yard\Hook\Action;
 
 class ExternalScripts
@@ -12,12 +13,6 @@ class ExternalScripts
 	public const COOKIEYES_CATEGORY_PREFIX = 'cookieyes-';
 	public const COOKIEYES_ANALYTICS_CATEGORY = 'analytics';
 	public const COOKIEYES_ADVERTISEMENT_CATEGORY = 'advertisement';
-	public const COOKIEYES_CATEGORIES = [
-		self::COOKIEYES_ANALYTICS_CATEGORY,
-		self::COOKIEYES_ADVERTISEMENT_CATEGORY,
-		'functional',
-		'performance',
-	];
 
 	private const MONSIDO_STATISTICS = [
 		'enabled' => true,
@@ -29,6 +24,9 @@ class ExternalScripts
 			'documentExt' => ['.docx', '.pdf'],
 		],
 	];
+
+	/** @var string[]|null */
+	private ?array $cookieYesCategories = null;
 
 	#[Action('wp_footer')]
 	public function printScripts(): void
@@ -52,10 +50,7 @@ class ExternalScripts
 			return;
 		}
 
-		$this->printConsentScript(
-			sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id)),
-			$this->category('siteimprove')
-		);
+		$this->printConsentScript('siteimprove', sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id)));
 	}
 
 	private function printClarity(): void
@@ -66,7 +61,7 @@ class ExternalScripts
 		}
 
 		wp_print_inline_script_tag('window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};');
-		$this->printConsentScript('https://www.clarity.ms/tag/' . rawurlencode($id), $this->category('clarity'));
+		$this->printConsentScript('clarity', 'https://www.clarity.ms/tag/' . rawurlencode($id));
 	}
 
 	private function printSilktide(): void
@@ -76,10 +71,7 @@ class ExternalScripts
 			return;
 		}
 
-		$this->printConsentScript(
-			sprintf('https://analytics.silktide.com/%s.js', rawurlencode($id)),
-			$this->category('silktide')
-		);
+		$this->printConsentScript('silktide', sprintf('https://analytics.silktide.com/%s.js', rawurlencode($id)));
 		wp_print_inline_script_tag(
 			<<<'JS'
 			(function (s,i,l,k,y) {
@@ -102,7 +94,7 @@ class ExternalScripts
 		$monsidoConfig = ['token' => $id, 'statistics' => self::MONSIDO_STATISTICS];
 
 		wp_print_inline_script_tag(sprintf('window._monsido = window._monsido || %s;', wp_json_encode($monsidoConfig)));
-		$this->printConsentScript('https://app-script.monsido.com/v2/monsido-script.js', $this->category('monsido'));
+		$this->printConsentScript('monsido', 'https://app-script.monsido.com/v2/monsido-script.js');
 	}
 
 	private function printGtag(): void
@@ -120,10 +112,7 @@ class ExternalScripts
 			JS;
 
 		wp_print_inline_script_tag(sprintf($dataLayer, wp_json_encode($id)));
-		$this->printConsentScript(
-			add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js'),
-			$this->category('gtm')
-		);
+		$this->printConsentScript('gtm', add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js'));
 	}
 
 	private function printTagManager(): void
@@ -134,10 +123,7 @@ class ExternalScripts
 		}
 
 		wp_print_inline_script_tag("window.dataLayer = window.dataLayer || [];\nwindow.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});");
-		$this->printConsentScript(
-			add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js'),
-			$this->category('tagmanager')
-		);
+		$this->printConsentScript('tagmanager', add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js'));
 	}
 
 	private function printMatomo(): void
@@ -157,7 +143,7 @@ class ExternalScripts
 			JS;
 
 		wp_print_inline_script_tag(sprintf($tracker, wp_json_encode($url . 'matomo.php'), wp_json_encode($id)));
-		$this->printConsentScript($url . 'matomo.js', $this->category('matomo'));
+		$this->printConsentScript('matomo', $url . 'matomo.js');
 	}
 
 	private function matomoUrl(): ?string
@@ -186,10 +172,7 @@ class ExternalScripts
 			JS;
 
 		wp_print_inline_script_tag(sprintf($settings, wp_json_encode($id)));
-		$this->printConsentScript(
-			sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id)),
-			$this->category('hotjar')
-		);
+		$this->printConsentScript('hotjar', sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id)));
 	}
 
 	private function printMetaPixel(): void
@@ -216,10 +199,7 @@ class ExternalScripts
 			JS;
 
 		wp_print_inline_script_tag(sprintf($queue, wp_json_encode($id)));
-		$this->printConsentScript(
-			'https://connect.facebook.net/en_US/fbevents.js',
-			$this->category('meta-pixel', self::COOKIEYES_ADVERTISEMENT_CATEGORY)
-		);
+		$this->printConsentScript('meta-pixel', 'https://connect.facebook.net/en_US/fbevents.js', self::COOKIEYES_ADVERTISEMENT_CATEGORY);
 	}
 
 	private function printLinkedIn(): void
@@ -240,10 +220,7 @@ class ExternalScripts
 			JS;
 
 		wp_print_inline_script_tag(sprintf($partner, wp_json_encode($id)));
-		$this->printConsentScript(
-			'https://snap.licdn.com/li.lms-analytics/insight.min.js',
-			$this->category('linkedin', self::COOKIEYES_ADVERTISEMENT_CATEGORY)
-		);
+		$this->printConsentScript('linkedin', 'https://snap.licdn.com/li.lms-analytics/insight.min.js', self::COOKIEYES_ADVERTISEMENT_CATEGORY);
 	}
 
 	private function id(string $name): ?string
@@ -265,16 +242,32 @@ class ExternalScripts
 		return '' !== (string) $id ? (string) $id : null;
 	}
 
-	private function category(string $name, string $default = self::COOKIEYES_ANALYTICS_CATEGORY): string
+	/**
+	 * @return string[]
+	 */
+	protected function cookieYesCategories(): array
 	{
-		$category = config("external-scripts.{$name}.category");
+		if (! class_exists(Category_Controller::class)) {
+			return [];
+		}
 
-		return in_array($category, self::COOKIEYES_CATEGORIES, true) ? $category : $default;
+		return $this->cookieYesCategories ??= array_column(Category_Controller::get_instance()->get_items(), 'slug');
 	}
 
 	// A loader instead of a src tag: CookieYes enables a text/plain tag only on the page where consent is given, not on later page views.
-	private function printConsentScript(string $src, string $category): void
+	private function printConsentScript(string $name, string $src, string $default = self::COOKIEYES_ANALYTICS_CATEGORY): void
 	{
+		$category = config("external-scripts.{$name}.category", $default);
+		$category = is_string($category) ? $category : '';
+		if (! in_array($category, $this->cookieYesCategories(), true)) {
+			wp_print_inline_script_tag(sprintf(
+				'console.warn(%s);',
+				wp_json_encode(sprintf('[brave-hooks] %s niet geladen: categorie "%s" bestaat niet in CookieYes', $name, $category))
+			));
+
+			return;
+		}
+
 		$loader = <<<'JS'
 			{
 				const script = document.createElement('script');
