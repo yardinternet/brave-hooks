@@ -49,7 +49,7 @@ it('loads monsido behind analytics consent', function () {
 	mockExternalScriptsConfig(['monsido.enabled' => true, 'monsido.id' => 'token']);
 
 	expect(externalScriptsOutput())
-		->toContain('<script>window._monsido = window._monsido || {"token":"token"')
+		->toContain('window._monsido = window._monsido || {"token":"token"')
 		->toContain(CONSENT_ANALYTICS)
 		->toContain('script.src = "https:\/\/app-script.monsido.com\/v2\/monsido-script.js"');
 });

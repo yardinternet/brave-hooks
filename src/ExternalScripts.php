@@ -65,7 +65,7 @@ class ExternalScripts
 		$src = 'https://www.clarity.ms/tag/' . rawurlencode($id);
 		$snippet = <<<'JS'
 			window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('clarity', $src);
@@ -86,7 +86,7 @@ class ExternalScripts
 				s[k] = function(e, p) { p = p || {}; p.event = e; s[l].push(p); };
 				s[k]('page_load');
 			})(window, 'stConfig', 'stEvents', 'silktide', {});
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('silktide', $src);
@@ -103,7 +103,7 @@ class ExternalScripts
 		$config = wp_json_encode(['token' => $id, 'statistics' => self::MONSIDO_STATISTICS]);
 		$snippet = <<<JS
 			window._monsido = window._monsido || {$config};
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('monsido', $src);
@@ -123,7 +123,7 @@ class ExternalScripts
 			function gtag() { dataLayer.push(arguments); }
 			gtag('js', new Date());
 			gtag('config', {$id});
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('gtm', $src);
@@ -140,7 +140,7 @@ class ExternalScripts
 		$snippet = <<<'JS'
 			window.dataLayer = window.dataLayer || [];
 			window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('tagmanager', $src);
@@ -163,7 +163,7 @@ class ExternalScripts
 			_paq.push(['enableLinkTracking']);
 			_paq.push(['setTrackerUrl', {$trackerUrl}]);
 			_paq.push(['setSiteId', {$id}]);
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('matomo', $src);
@@ -194,7 +194,7 @@ class ExternalScripts
 		$snippet = <<<JS
 			window.hj = window.hj || function () { (hj.q = hj.q || []).push(arguments); };
 			window._hjSettings = {hjid: {$id}, hjsv: 6};
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('hotjar', $src);
@@ -223,7 +223,7 @@ class ExternalScripts
 			}
 			fbq('init', {$id});
 			fbq('track', 'PageView');
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('meta-pixel', $src, self::COOKIEYES_ADVERTISEMENT_CATEGORY);
@@ -246,7 +246,7 @@ class ExternalScripts
 				window.lintrk = function (a, b) { window.lintrk.q.push([a, b]); };
 				window.lintrk.q = [];
 			}
-			JS;
+		JS;
 
 		wp_print_inline_script_tag($snippet);
 		$this->printConsentScript('linkedin', $src, self::COOKIEYES_ADVERTISEMENT_CATEGORY);
@@ -306,7 +306,7 @@ class ExternalScripts
 				script.src = %s;
 				document.head.appendChild(script);
 			}
-			JS;
+		JS;
 
 		wp_print_inline_script_tag(sprintf(
 			$loader,
