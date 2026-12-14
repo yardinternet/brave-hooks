@@ -40,6 +40,7 @@ it('loads gtag behind analytics consent', function () {
 	expect(externalScriptsOutput())
 		->toContain("gtag('config', \"G-ABC123\")")
 		->toContain(CONSENT_ANALYTICS)
+		->toContain('script.nonce = document.currentScript.nonce;')
 		->toContain('script.src = "https:\/\/www.googletagmanager.com\/gtag\/js?id=G-ABC123"')
 		->not->toContain(' src=');
 });

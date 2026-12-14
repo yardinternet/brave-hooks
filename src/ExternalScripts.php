@@ -280,6 +280,7 @@ class ExternalScripts
 				const script = document.createElement('script');
 				script.setAttribute(%s, %s);
 				script.async = true;
+				script.nonce = document.currentScript.nonce;
 				script.src = %s;
 				document.head.appendChild(script);
 			}
