@@ -230,6 +230,10 @@ class ExternalScripts
 			window._linkedin_partner_id = %s;
 			window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
 			window._linkedin_data_partner_ids.push(window._linkedin_partner_id);
+			if (! window.lintrk) {
+				window.lintrk = function (a, b) { window.lintrk.q.push([a, b]); };
+				window.lintrk.q = [];
+			}
 			JS;
 
 		wp_print_inline_script_tag(sprintf($partner, wp_json_encode($id)));

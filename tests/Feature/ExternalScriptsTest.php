@@ -133,6 +133,7 @@ it('loads linkedin behind advertisement consent', function () {
 
 	expect(externalScriptsOutput())
 		->toContain('window._linkedin_partner_id = "654321";')
+		->toContain('window.lintrk.q = [];')
 		->toContain('script.setAttribute("data-cookieyes", "cookieyes-advertisement")')
 		->toContain('script.src = "https:\/\/snap.licdn.com\/li.lms-analytics\/insight.min.js"');
 });
