@@ -59,34 +59,19 @@ The attribute is repeatable: with several `#[Plugin]` attributes the hooks are r
 
 ### External scripts
 
-`ExternalScripts` prints analytics scripts in `wp_footer` from the theme config `config/external-scripts.php`. A script prints when `enabled` is truthy and `id` is a non-empty string or number, on every environment, or only on the `environments` it lists (matched against `wp_get_environment_type()`). We recommend `'environments' => ['production']` for analytics, so test visits on staging do not end up in the client's statistics.
+Analytics and other third-party scripts from `config/external-scripts.php`, loaded only after CookieYes consent.
 
 ```php
-<?php
-
 return [
-    'siteimprove' => ['enabled' => true, 'id' => '1234567', 'environments' => ['production']],
-    'clarity'     => ['enabled' => false, 'id' => ''],
-    'silktide'    => ['enabled' => false, 'id' => ''],
-    'monsido'     => ['enabled' => false, 'id' => ''],
-    // gtag.js, a G- measurement id
-    'gtm'         => ['enabled' => true, 'id' => 'G-XXXXXXXXXX', 'environments' => ['production']],
-    // Google Tag Manager container
-    'tagmanager'  => ['enabled' => false, 'id' => 'GTM-XXXXXXX'],
-    // id is the site id, url the Matomo base URL (https only)
-    'matomo'      => ['enabled' => false, 'id' => '1', 'url' => 'https://example.matomo.cloud/'],
-    'hotjar'      => ['enabled' => false, 'id' => '1234567'],
-    'meta-pixel'  => ['enabled' => false, 'id' => '123456789012345'],
-    // LinkedIn Insight Tag, a partner id
-    'linkedin'    => ['enabled' => false, 'id' => '1234567'],
+    'gtm'        => ['enabled' => true, 'id' => 'G-XXXXXXXXXX', 'environments' => ['production']],
+    'meta-pixel' => ['enabled' => true, 'id' => '123456789012345', 'category' => 'advertisement'],
 ];
 ```
 
-Every script loads only after CookieYes consent, Monsido too although it is cookieless. Each script is created by a small inline loader with `data-cookieyes="cookieyes-<category>"`, so the browser cannot fetch it before CookieYes runs, and it loads on every page view once consent is given. Inline config stubs that make no request print without consent. Matomo is skipped when `url` is missing or not an https URL.
-
-An entry may set `category` to load behind another CookieYes category, by its slug (`analytics`, `advertisement`, `functional`, `performance` or one added in CookieYes). Meta Pixel and LinkedIn default to `advertisement`, the rest to `analytics`. A category the site's CookieYes does not have (or CookieYes is not active) loads nothing; the page prints a `console.warn` naming the script and the category instead.
-
-A site with a Content Security Policy has to allow the script hosts in its `config/csp.php`, otherwise the browser blocks them after consent.
+- Keys: `siteimprove`, `clarity`, `silktide`, `monsido`, `gtm` (gtag), `tagmanager`, `matomo` (plus `url`), `hotjar`, `meta-pixel`, `linkedin`.
+- `environments` is optional, without it the script loads everywhere.
+- `category` is a CookieYes slug, default `analytics` (`advertisement` for Meta Pixel and LinkedIn). An unknown category loads nothing and logs a `console.warn`.
+- Add the script hosts to `config/csp.php`.
 
 ## About us
 
