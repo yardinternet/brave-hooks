@@ -71,7 +71,7 @@ return [
 - Keys: `siteimprove`, `clarity`, `silktide`, `monsido`, `gtm` (gtag), `tagmanager`, `matomo` (plus `url`), `hotjar`, `meta-pixel`, `linkedin`.
 - `environments` is optional, without it the script loads everywhere.
 - `category` is a CookieYes slug, default `analytics` (`advertisement` for Meta Pixel and LinkedIn). An unknown category loads nothing and logs a `console.warn`.
-- Add the script hosts to `config/csp.php`.
+- Do not forget to add the script hosts to the site's CSP (`config/csp.php`).
 
 ## About us
 
