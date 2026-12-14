@@ -11,7 +11,10 @@ class ExternalScripts
 {
 	public const COOKIEYES_DATA_ATTRIBUTE = 'data-cookieyes';
 	public const COOKIEYES_CATEGORY_PREFIX = 'cookieyes-';
+	public const COOKIEYES_NECESSARY_CATEGORY = 'necessary';
+	public const COOKIEYES_FUNCTIONAL_CATEGORY = 'functional';
 	public const COOKIEYES_ANALYTICS_CATEGORY = 'analytics';
+	public const COOKIEYES_PERFORMANCE_CATEGORY = 'performance';
 	public const COOKIEYES_ADVERTISEMENT_CATEGORY = 'advertisement';
 
 	private const MONSIDO_STATISTICS = [
