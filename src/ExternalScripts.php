@@ -163,11 +163,14 @@ class ExternalScripts
 	private function matomoUrl(): ?string
 	{
 		$url = config('external-scripts.matomo.url');
-		if (! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL) || 'https' !== parse_url($url, PHP_URL_SCHEME)) {
+		$parts = is_string($url) && filter_var($url, FILTER_VALIDATE_URL) ? parse_url($url) : false;
+		if (! is_array($parts) || 'https' !== ($parts['scheme'] ?? null) || ! isset($parts['host'])) {
 			return null;
 		}
 
-		return rtrim($url, '/') . '/';
+		$port = isset($parts['port']) ? ':' . $parts['port'] : '';
+
+		return 'https://' . $parts['host'] . $port . rtrim($parts['path'] ?? '', '/') . '/';
 	}
 
 	private function printHotjar(): void

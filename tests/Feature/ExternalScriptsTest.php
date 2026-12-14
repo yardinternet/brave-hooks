@@ -105,6 +105,14 @@ it('loads matomo behind analytics consent', function () {
 		->toContain('script.src = "https:\/\/example.matomo.cloud\/matomo.js"');
 });
 
+it('drops query and fragment from the matomo url', function () {
+	mockExternalScriptsConfig(['matomo.enabled' => true, 'matomo.id' => '7', 'matomo.url' => 'https://stats.example.nl:8443/matomo/?a=1#dashboard']);
+
+	expect(externalScriptsOutput())
+		->toContain('"https:\/\/stats.example.nl:8443\/matomo\/matomo.php"')
+		->toContain('script.src = "https:\/\/stats.example.nl:8443\/matomo\/matomo.js"');
+});
+
 it('skips matomo without an https url', function () {
 	mockExternalScriptsConfig(['matomo.enabled' => true, 'matomo.id' => '7', 'matomo.url' => 'http://example.matomo.cloud/']);
 
