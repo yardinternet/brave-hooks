@@ -50,31 +50,35 @@ class CookieYes
 	{
 		$script = <<<'JS'
 			( () => {
-				const CONSENT_EVENT = 'cookieyes_consent_update';
+				const CONSENT_CHANGED_EVENT = 'cookieyes_consent_update';
 				const { nonce } = document.currentScript;
 
-				enableConsentedScripts();
-				document.addEventListener( CONSENT_EVENT, enableConsentedScripts );
+				init();
 
-				function enableConsentedScripts() {
+				function init() {
+					loadAllowedScripts();
+					document.addEventListener( CONSENT_CHANGED_EVENT, loadAllowedScripts );
+				}
+
+				function loadAllowedScripts() {
 					const BLOCKED_SCRIPT_CSS = 'script[type="text/plain"][data-cookieyes]';
 					const YES = 'yes';
 
-					const consent = readConsent();
+					const consent = getConsentFromCookie();
 					if ( ! consent ) return;
 
 					const blockedScripts = document.querySelectorAll( BLOCKED_SCRIPT_CSS );
 					blockedScripts.forEach( ( blockedScript ) => {
-						const category = readCategory( blockedScript );
+						const category = getCategory( blockedScript );
 						if ( ! ( category in consent ) ) warnUnknownCategory( category, blockedScript );
 						if ( consent[ category ] !== YES ) return;
 
-						const enabledScript = createEnabledScript( blockedScript );
-						blockedScript.replaceWith( enabledScript );
+						const runnableScript = createRunnableScript( blockedScript );
+						blockedScript.replaceWith( runnableScript );
 					} );
 				}
 
-				function readConsent() {
+				function getConsentFromCookie() {
 					// Written by CookieYes: `cookieyes-consent=consentid:abc,consent:yes,action:yes,necessary:yes,analytics:no`.
 					const CONSENT_COOKIE = 'cookieyes-consent';
 
@@ -86,7 +90,7 @@ class CookieYes
 					return Object.fromEntries( pairs.map( ( pair ) => pair.split( ':' ) ) );
 				}
 
-				function readCategory( blockedScript ) {
+				function getCategory( blockedScript ) {
 					const CATEGORY_ATTR = 'data-cookieyes';
 					const CATEGORY_PREFIX = 'cookieyes-';
 
@@ -98,7 +102,7 @@ class CookieYes
 				}
 
 				// Changing the type of the existing element does not run it, so a new one takes its place.
-				function createEnabledScript( blockedScript ) {
+				function createRunnableScript( blockedScript ) {
 					const SRC_ATTR = 'data-src';
 					const REPLACED_ATTRS = [ 'type', 'nonce', SRC_ATTR ];
 
