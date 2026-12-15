@@ -50,23 +50,18 @@ class CookieYes
 	{
 		$script = <<<'JS'
 			( () => {
-				const BLOCKED_SCRIPT_CSS = 'script[type="text/plain"][data-cookieyes]';
-				const CATEGORY_ATTR = 'data-cookieyes';
-				const CATEGORY_PREFIX = 'cookieyes-';
-				const SRC_ATTR = 'data-src';
-				const REPLACED_ATTRS = [ 'type', 'nonce', SRC_ATTR ];
 				const CONSENT_EVENT = 'cookieyes_consent_update';
-
-				// Written by CookieYes: `cookieyes-consent=consentid:abc,consent:yes,action:yes,necessary:yes,analytics:no`.
-				const CONSENT_COOKIE = 'cookieyes-consent';
-				const YES = 'yes';
-
 				const { nonce } = document.currentScript;
 
 				enableConsentedScripts();
 				document.addEventListener( CONSENT_EVENT, enableConsentedScripts );
 
 				function enableConsentedScripts() {
+					const BLOCKED_SCRIPT_CSS = 'script[type="text/plain"][data-cookieyes]';
+					const CATEGORY_ATTR = 'data-cookieyes';
+					const CATEGORY_PREFIX = 'cookieyes-';
+					const YES = 'yes';
+
 					const consent = readConsent();
 					if ( ! consent ) return;
 
@@ -80,6 +75,9 @@ class CookieYes
 				}
 
 				function readConsent() {
+					// Written by CookieYes: `cookieyes-consent=consentid:abc,consent:yes,action:yes,necessary:yes,analytics:no`.
+					const CONSENT_COOKIE = 'cookieyes-consent';
+
 					const cookies = document.cookie.split( '; ' );
 					const consentCookie = cookies.find( ( cookie ) => cookie.startsWith( `${ CONSENT_COOKIE }=` ) );
 					if ( ! consentCookie ) return undefined;
@@ -94,6 +92,9 @@ class CookieYes
 
 				// Changing the type of the existing element does not run it, so a new one takes its place.
 				function createEnabledScript( blockedScript ) {
+					const SRC_ATTR = 'data-src';
+					const REPLACED_ATTRS = [ 'type', 'nonce', SRC_ATTR ];
+
 					const script = document.createElement( 'script' );
 					const attributes = [ ...blockedScript.attributes ].filter( ( { name } ) => ! REPLACED_ATTRS.includes( name ) );
 					attributes.forEach( ( { name, value } ) => script.setAttribute( name, value ) );
