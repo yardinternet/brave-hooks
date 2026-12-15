@@ -70,7 +70,8 @@ class CookieYes
 					const consent = readConsent();
 					if ( ! consent ) return;
 
-					document.querySelectorAll( BLOCKED_SCRIPT_CSS ).forEach( ( blockedScript ) => {
+					const blockedScripts = document.querySelectorAll( BLOCKED_SCRIPT_CSS );
+					blockedScripts.forEach( ( blockedScript ) => {
 						const category = blockedScript.getAttribute( CATEGORY_ATTR ).replace( CATEGORY_PREFIX, '' );
 
 						if ( ! ( category in consent ) ) warnUnknownCategory( category, blockedScript );
