@@ -4,49 +4,12 @@ declare(strict_types=1);
 
 namespace Yard\Brave\Hooks;
 
-use CookieYes\Lite\Admin\Modules\Cookies\Includes\Category_Controller;
 use Yard\Hook\Action;
 
 class ExternalScripts
 {
-	public const COOKIEYES_DATA_ATTRIBUTE = 'data-cookieyes';
-	public const COOKIEYES_CATEGORY_PREFIX = 'cookieyes-';
-	public const COOKIEYES_NECESSARY_CATEGORY = 'necessary';
-	public const COOKIEYES_FUNCTIONAL_CATEGORY = 'functional';
-	public const COOKIEYES_ANALYTICS_CATEGORY = 'analytics';
-	public const COOKIEYES_PERFORMANCE_CATEGORY = 'performance';
-	public const COOKIEYES_ADVERTISEMENT_CATEGORY = 'advertisement';
-
-	private const MONSIDO_STATISTICS = [
-		'enabled' => true,
-		'cookieLessTracking' => true,
-		'documentTracking' => [
-			'enabled' => true,
-			'documentCls' => 'monsido_download',
-			'documentIgnoreCls' => 'monsido_ignore_download',
-			'documentExt' => ['.docx', '.pdf'],
-		],
-	];
-
-	/** @var string[]|null */
-	private ?array $cookieYesCategories = null;
-
 	#[Action('wp_footer')]
-	public function printScripts(): void
-	{
-		$this->printSiteimprove();
-		$this->printClarity();
-		$this->printSilktide();
-		$this->printMonsido();
-		$this->printGtag();
-		$this->printTagManager();
-		$this->printMatomo();
-		$this->printHotjar();
-		$this->printMetaPixel();
-		$this->printLinkedIn();
-	}
-
-	private function printSiteimprove(): void
+	public function addSiteimprove(): void
 	{
 		if (! $this->shouldLoad('siteimprove')) {
 			return;
@@ -56,10 +19,11 @@ class ExternalScripts
 
 		$src = sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id));
 
-		$this->printConsentScript('siteimprove', $src);
+		$this->printScript('siteimprove', $src);
 	}
 
-	private function printClarity(): void
+	#[Action('wp_footer')]
+	public function addClarity(): void
 	{
 		if (! $this->shouldLoad('clarity')) {
 			return;
@@ -73,10 +37,11 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('clarity', $src);
+		$this->printScript('clarity', $src);
 	}
 
-	private function printSilktide(): void
+	#[Action('wp_footer')]
+	public function addSilktide(): void
 	{
 		if (! $this->shouldLoad('silktide')) {
 			return;
@@ -95,10 +60,11 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('silktide', $src);
+		$this->printScript('silktide', $src);
 	}
 
-	private function printMonsido(): void
+	#[Action('wp_footer')]
+	public function addMonsido(): void
 	{
 		if (! $this->shouldLoad('monsido')) {
 			return;
@@ -107,16 +73,29 @@ class ExternalScripts
 		$id = $this->id('monsido');
 
 		$src = 'https://app-script.monsido.com/v2/monsido-script.js';
-		$config = wp_json_encode(['token' => $id, 'statistics' => self::MONSIDO_STATISTICS]);
+		$config = wp_json_encode([
+			'token' => $id,
+			'statistics' => [
+				'enabled' => true,
+				'cookieLessTracking' => true,
+				'documentTracking' => [
+					'enabled' => true,
+					'documentCls' => 'monsido_download',
+					'documentIgnoreCls' => 'monsido_ignore_download',
+					'documentExt' => ['.docx', '.pdf'],
+				],
+			],
+		]);
 		$snippet = <<<JS
 			window._monsido = window._monsido || {$config};
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('monsido', $src);
+		$this->printScript('monsido', $src);
 	}
 
-	private function printGtag(): void
+	#[Action('wp_footer')]
+	public function addGtag(): void
 	{
 		if (! $this->shouldLoad('gtm')) {
 			return;
@@ -134,10 +113,11 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('gtm', $src);
+		$this->printScript('gtm', $src);
 	}
 
-	private function printTagManager(): void
+	#[Action('wp_footer')]
+	public function addTagManager(): void
 	{
 		if (! $this->shouldLoad('tagmanager')) {
 			return;
@@ -152,10 +132,11 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('tagmanager', $src);
+		$this->printScript('tagmanager', $src);
 	}
 
-	private function printMatomo(): void
+	#[Action('wp_footer')]
+	public function addMatomo(): void
 	{
 		if (! $this->shouldLoad('matomo')) {
 			return;
@@ -180,7 +161,7 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('matomo', $src);
+		$this->printScript('matomo', $src);
 	}
 
 	private function matomoUrl(): ?string
@@ -196,7 +177,8 @@ class ExternalScripts
 		return 'https://' . $parts['host'] . $port . rtrim($parts['path'] ?? '', '/') . '/';
 	}
 
-	private function printHotjar(): void
+	#[Action('wp_footer')]
+	public function addHotjar(): void
 	{
 		if (! $this->shouldLoad('hotjar')) {
 			return;
@@ -212,10 +194,11 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('hotjar', $src);
+		$this->printScript('hotjar', $src);
 	}
 
-	private function printMetaPixel(): void
+	#[Action('wp_footer')]
+	public function addMetaPixel(): void
 	{
 		if (! $this->shouldLoad('meta-pixel')) {
 			return;
@@ -225,7 +208,7 @@ class ExternalScripts
 
 		$src = 'https://connect.facebook.net/en_US/fbevents.js';
 		$id = wp_json_encode($id);
-		// The vendor snippet also injects fbevents.js itself; that part is left to the consent loader.
+		// The vendor snippet also injects fbevents.js itself; that part is left to printScript().
 		$snippet = <<<JS
 			if (! window.fbq) {
 				const fbq = window.fbq = function () {
@@ -242,10 +225,11 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('meta-pixel', $src, self::COOKIEYES_ADVERTISEMENT_CATEGORY);
+		$this->printScript('meta-pixel', $src, CookieYes::ADVERTISEMENT_CATEGORY);
 	}
 
-	private function printLinkedIn(): void
+	#[Action('wp_footer')]
+	public function addLinkedIn(): void
 	{
 		if (! $this->shouldLoad('linkedin')) {
 			return;
@@ -266,24 +250,12 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printConsentScript('linkedin', $src, self::COOKIEYES_ADVERTISEMENT_CATEGORY);
+		$this->printScript('linkedin', $src, CookieYes::ADVERTISEMENT_CATEGORY);
 	}
 
 	private function shouldLoad(string $name): bool
 	{
-		return $this->isEnabled($name) && $this->isOnAllowedEnvironment($name) && '' !== $this->id($name);
-	}
-
-	private function isEnabled(string $name): bool
-	{
-		return (bool) config("external-scripts.{$name}.enabled", false);
-	}
-
-	private function isOnAllowedEnvironment(string $name): bool
-	{
-		$environments = config("external-scripts.{$name}.environments");
-
-		return null === $environments || in_array(wp_get_environment_type(), (array) $environments, true);
+		return config("external-scripts.{$name}.enabled", false) && '' !== $this->id($name);
 	}
 
 	private function id(string $name): string
@@ -293,48 +265,14 @@ class ExternalScripts
 		return is_string($id) || is_int($id) ? (string) $id : '';
 	}
 
-	/**
-	 * @return string[]
-	 */
-	protected function cookieYesCategories(): array
+	private function printScript(string $name, string $src, string $defaultCategory = CookieYes::ANALYTICS_CATEGORY): void
 	{
-		if (! class_exists(Category_Controller::class)) {
-			return [];
-		}
+		$category = config("external-scripts.{$name}.category", $defaultCategory);
 
-		return $this->cookieYesCategories ??= array_column(Category_Controller::get_instance()->get_items(), 'slug');
-	}
-
-	// A loader instead of a src tag: CookieYes enables a text/plain tag only on the page where consent is given, not on later page views.
-	private function printConsentScript(string $name, string $src, string $default = self::COOKIEYES_ANALYTICS_CATEGORY): void
-	{
-		$category = config("external-scripts.{$name}.category", $default);
-		$category = is_string($category) ? $category : '';
-		if (! in_array($category, $this->cookieYesCategories(), true)) {
-			wp_print_inline_script_tag(sprintf(
-				'console.warn(%s);',
-				wp_json_encode(sprintf('[brave-hooks] %s niet geladen: categorie "%s" bestaat niet in CookieYes', $name, $category))
-			));
-
-			return;
-		}
-
-		$loader = <<<'JS'
-			{
-				const script = document.createElement('script');
-				script.setAttribute(%s, %s);
-				script.async = true;
-				script.nonce = document.currentScript.nonce;
-				script.src = %s;
-				document.head.appendChild(script);
-			}
-		JS;
-
-		wp_print_inline_script_tag(sprintf(
-			$loader,
-			wp_json_encode(self::COOKIEYES_DATA_ATTRIBUTE),
-			wp_json_encode(self::COOKIEYES_CATEGORY_PREFIX . $category),
-			wp_json_encode($src)
-		));
+		wp_print_script_tag([
+			'src' => $src,
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::CATEGORY_PREFIX . (is_string($category) ? $category : ''),
+		]);
 	}
 }

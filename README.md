@@ -59,17 +59,17 @@ The attribute is repeatable: with several `#[Plugin]` attributes the hooks are r
 
 ### External scripts
 
-Analytics and other third-party scripts from `config/external-scripts.php`, loaded only after CookieYes consent.
+Analytics and other third-party scripts from `config/external-scripts.php`, loaded only after consent when CookieYes is active.
 
 ```php
 return [
-    'gtm'        => ['enabled' => true, 'id' => 'G-XXXXXXXXXX', 'environments' => ['production']],
+    'gtm'        => ['enabled' => 'production' === wp_get_environment_type(), 'id' => 'G-XXXXXXXXXX'],
     'meta-pixel' => ['enabled' => true, 'id' => '123456789012345', 'category' => 'advertisement'],
 ];
 ```
 
 - Keys: `siteimprove`, `clarity`, `silktide`, `monsido`, `gtm` (gtag), `tagmanager`, `matomo` (plus `url`), `hotjar`, `meta-pixel`, `linkedin`.
-- `environments` is optional, without it the script loads everywhere.
+- Without CookieYes the scripts are normal `<script>` tags. Test that the site's own cookie banner blocks them.
 - `category` is a CookieYes slug, default `analytics` (`advertisement` for Meta Pixel and LinkedIn). An unknown category loads nothing and logs a `console.warn`.
 - Do not forget to add the script hosts to the site's CSP (`config/csp.php`).
 

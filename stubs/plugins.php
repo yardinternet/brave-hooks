@@ -18,22 +18,6 @@ namespace SearchWP {
 	}
 }
 
-namespace CookieYes\Lite\Admin\Modules\Cookies\Includes {
-	class Category_Controller
-	{
-		public static function get_instance(): self
-		{
-		}
-
-		/**
-		 * @return array<int, object{slug: string}>
-		 */
-		public function get_items(): array
-		{
-		}
-	}
-}
-
 namespace {
 	class FacetWP_Display
 	{

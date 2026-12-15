@@ -3,13 +3,12 @@
 declare(strict_types=1);
 
 use Yard\Brave\Hooks\ExternalScripts;
+use Yard\Hook\Action;
 
-const CONSENT_ANALYTICS = 'script.setAttribute("data-cookieyes", "cookieyes-analytics")';
+const CONSENT_ANALYTICS = 'data-cookieyes="cookieyes-analytics"';
 
 beforeEach(function () {
 	WP_Mock::setUp();
-	// WP_Mock keeps the first mock of a function per test, so the environment is read at call time.
-	WP_Mock::userFunction('wp_get_environment_type', ['return' => fn () => $GLOBALS['externalScriptsEnvironment']]);
 });
 
 afterEach(function () {
@@ -40,9 +39,7 @@ it('loads gtag behind analytics consent', function () {
 	expect(externalScriptsOutput())
 		->toContain("gtag('config', \"G-ABC123\")")
 		->toContain(CONSENT_ANALYTICS)
-		->toContain('script.nonce = document.currentScript.nonce;')
-		->toContain('script.src = "https:\/\/www.googletagmanager.com\/gtag\/js?id=G-ABC123"')
-		->not->toContain(' src=');
+		->toContain(' src="https://www.googletagmanager.com/gtag/js?id=G-ABC123"');
 });
 
 it('loads monsido behind analytics consent', function () {
@@ -51,43 +48,13 @@ it('loads monsido behind analytics consent', function () {
 	expect(externalScriptsOutput())
 		->toContain('window._monsido = window._monsido || {"token":"token"')
 		->toContain(CONSENT_ANALYTICS)
-		->toContain('script.src = "https:\/\/app-script.monsido.com\/v2\/monsido-script.js"');
-});
-
-it('prints on every environment by default', function () {
-	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc']);
-
-	expect(externalScriptsOutput('staging'))->toContain('clarity.ms');
-	expect(externalScriptsOutput('production'))->toContain('clarity.ms');
-});
-
-it('prints only on the environments a script lists', function () {
-	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.environments' => ['production', 'staging']]);
-
-	expect(externalScriptsOutput('staging'))->toContain('clarity.ms');
-	expect(externalScriptsOutput('development'))->toBe('');
-});
-
-it('accepts a single environment as string', function () {
-	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.environments' => 'production']);
-
-	expect(externalScriptsOutput('production'))->toContain('clarity.ms');
-	expect(externalScriptsOutput('staging'))->toBe('');
+		->toContain(' src="https://app-script.monsido.com/v2/monsido-script.js"');
 });
 
 it('loads a script behind the category it lists', function () {
 	mockExternalScriptsConfig(['clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.category' => 'performance']);
 
-	expect(externalScriptsOutput())->toContain('script.setAttribute("data-cookieyes", "cookieyes-performance")');
-});
-
-it('warns instead of loading a script whose category is not in cookieyes', function () {
-	mockExternalScriptsConfig(['meta-pixel.enabled' => true, 'meta-pixel.id' => '123', 'clarity.enabled' => true, 'clarity.id' => 'abc', 'clarity.category' => 'marketing']);
-
-	expect(externalScriptsOutput(categories: ['analytics']))
-		->toContain('console.warn("[brave-hooks] clarity niet geladen: categorie \\"marketing\\" bestaat niet in CookieYes");')
-		->toContain('console.warn("[brave-hooks] meta-pixel niet geladen: categorie \\"advertisement\\" bestaat niet in CookieYes");')
-		->not->toContain('script.src');
+	expect(externalScriptsOutput())->toContain('data-cookieyes="cookieyes-performance"');
 });
 
 it('loads tag manager behind analytics consent', function () {
@@ -96,7 +63,7 @@ it('loads tag manager behind analytics consent', function () {
 	expect(externalScriptsOutput())
 		->toContain("window.dataLayer.push({'gtm.start'")
 		->toContain(CONSENT_ANALYTICS)
-		->toContain('script.src = "https:\/\/www.googletagmanager.com\/gtm.js?id=GTM-ABC123"');
+		->toContain(' src="https://www.googletagmanager.com/gtm.js?id=GTM-ABC123"');
 });
 
 it('loads matomo behind analytics consent', function () {
@@ -106,7 +73,7 @@ it('loads matomo behind analytics consent', function () {
 		->toContain('_paq.push([\'setTrackerUrl\', "https:\/\/example.matomo.cloud\/matomo.php"]);')
 		->toContain('_paq.push([\'setSiteId\', "7"]);')
 		->toContain(CONSENT_ANALYTICS)
-		->toContain('script.src = "https:\/\/example.matomo.cloud\/matomo.js"');
+		->toContain(' src="https://example.matomo.cloud/matomo.js"');
 });
 
 it('drops query and fragment from the matomo url', function () {
@@ -114,7 +81,7 @@ it('drops query and fragment from the matomo url', function () {
 
 	expect(externalScriptsOutput())
 		->toContain('"https:\/\/stats.example.nl:8443\/matomo\/matomo.php"')
-		->toContain('script.src = "https:\/\/stats.example.nl:8443\/matomo\/matomo.js"');
+		->toContain(' src="https://stats.example.nl:8443/matomo/matomo.js"');
 });
 
 it('skips matomo without an https url', function () {
@@ -135,7 +102,7 @@ it('loads hotjar behind analytics consent', function () {
 	expect(externalScriptsOutput())
 		->toContain('window._hjSettings = {hjid: "123456", hjsv: 6};')
 		->toContain(CONSENT_ANALYTICS)
-		->toContain('script.src = "https:\/\/static.hotjar.com\/c\/hotjar-123456.js?sv=6"');
+		->toContain(' src="https://static.hotjar.com/c/hotjar-123456.js?sv=6"');
 });
 
 it('loads meta pixel behind advertisement consent', function () {
@@ -143,8 +110,8 @@ it('loads meta pixel behind advertisement consent', function () {
 
 	expect(externalScriptsOutput())
 		->toContain('fbq(\'init\', "1234567890");')
-		->toContain('script.setAttribute("data-cookieyes", "cookieyes-advertisement")')
-		->toContain('script.src = "https:\/\/connect.facebook.net\/en_US\/fbevents.js"');
+		->toContain('data-cookieyes="cookieyes-advertisement"')
+		->toContain(' src="https://connect.facebook.net/en_US/fbevents.js"');
 });
 
 it('loads linkedin behind advertisement consent', function () {
@@ -153,8 +120,8 @@ it('loads linkedin behind advertisement consent', function () {
 	expect(externalScriptsOutput())
 		->toContain('window._linkedin_partner_id = "654321";')
 		->toContain('window.lintrk.q = [];')
-		->toContain('script.setAttribute("data-cookieyes", "cookieyes-advertisement")')
-		->toContain('script.src = "https:\/\/snap.licdn.com\/li.lms-analytics\/insight.min.js"');
+		->toContain('data-cookieyes="cookieyes-advertisement"')
+		->toContain(' src="https://snap.licdn.com/li.lms-analytics/insight.min.js"');
 });
 
 /**
@@ -167,32 +134,24 @@ function mockExternalScriptsConfig(array $items): void
 	]);
 }
 
-/**
- * @param string[] $categories slugs of the CookieYes categories on the site
- */
-function externalScriptsOutput(string $environment = 'production', array $categories = ['analytics', 'advertisement', 'functional', 'performance']): string
+function externalScriptsOutput(): string
 {
-	$GLOBALS['externalScriptsEnvironment'] = $environment;
 	WP_Mock::userFunction('wp_json_encode', ['return' => fn (mixed $data) => json_encode($data)]);
 	WP_Mock::userFunction('add_query_arg', ['return' => fn (array $args, string $url) => $url . '?' . http_build_query($args)]);
 	WP_Mock::userFunction('wp_print_inline_script_tag', ['return' => function (string $script) {
 		echo "<script>{$script}</script>";
 	}]);
+	WP_Mock::userFunction('wp_print_script_tag', ['return' => function (array $attrs) {
+		echo sprintf('<script src="%s" data-cookieyes="%s"></script>', $attrs['src'], $attrs['data-cookieyes']);
+	}]);
 
 	ob_start();
-	(new class($categories) extends ExternalScripts {
-		/**
-		 * @param string[] $categories
-		 */
-		public function __construct(private array $categories)
-		{
+	$scripts = new ExternalScripts();
+	foreach ((new ReflectionClass($scripts))->getMethods() as $method) {
+		if ($method->getAttributes(Action::class)) {
+			$method->invoke($scripts);
 		}
-
-		protected function cookieYesCategories(): array
-		{
-			return $this->categories;
-		}
-	})->printScripts();
+	}
 
 	return (string) ob_get_clean();
 }
