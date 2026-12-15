@@ -58,8 +58,6 @@ class CookieYes
 
 				function enableConsentedScripts() {
 					const BLOCKED_SCRIPT_CSS = 'script[type="text/plain"][data-cookieyes]';
-					const CATEGORY_ATTR = 'data-cookieyes';
-					const CATEGORY_PREFIX = 'cookieyes-';
 					const YES = 'yes';
 
 					const consent = readConsent();
@@ -67,10 +65,12 @@ class CookieYes
 
 					const blockedScripts = document.querySelectorAll( BLOCKED_SCRIPT_CSS );
 					blockedScripts.forEach( ( blockedScript ) => {
-						const category = blockedScript.getAttribute( CATEGORY_ATTR ).replace( CATEGORY_PREFIX, '' );
-
+						const category = readCategory( blockedScript );
 						if ( ! ( category in consent ) ) warnUnknownCategory( category, blockedScript );
-						if ( consent[ category ] === YES ) blockedScript.replaceWith( createEnabledScript( blockedScript ) );
+						if ( consent[ category ] !== YES ) return;
+
+						const enabledScript = createEnabledScript( blockedScript );
+						blockedScript.replaceWith( enabledScript );
 					} );
 				}
 
@@ -86,6 +86,13 @@ class CookieYes
 					return Object.fromEntries( pairs.map( ( pair ) => pair.split( ':' ) ) );
 				}
 
+				function readCategory( blockedScript ) {
+					const CATEGORY_ATTR = 'data-cookieyes';
+					const CATEGORY_PREFIX = 'cookieyes-';
+
+					return blockedScript.getAttribute( CATEGORY_ATTR ).replace( CATEGORY_PREFIX, '' );
+				}
+
 				function warnUnknownCategory( category, blockedScript ) {
 					console.warn( `[brave-hooks] script niet geladen: categorie "${ category }" bestaat niet in CookieYes`, blockedScript );
 				}
@@ -96,8 +103,9 @@ class CookieYes
 					const REPLACED_ATTRS = [ 'type', 'nonce', SRC_ATTR ];
 
 					const script = document.createElement( 'script' );
-					const attributes = [ ...blockedScript.attributes ].filter( ( { name } ) => ! REPLACED_ATTRS.includes( name ) );
-					attributes.forEach( ( { name, value } ) => script.setAttribute( name, value ) );
+					const attributes = [ ...blockedScript.attributes ];
+					const attributesToCopy = attributes.filter( ( { name } ) => ! REPLACED_ATTRS.includes( name ) );
+					attributesToCopy.forEach( ( { name, value } ) => script.setAttribute( name, value ) );
 
 					script.nonce = nonce;
 					script.async = blockedScript.async;
