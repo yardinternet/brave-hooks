@@ -49,40 +49,64 @@ class CookieYes
 	public function enableScriptsAfterConsent(): void
 	{
 		$script = <<<'JS'
-			(() => {
+			( () => {
+				const BLOCKED_SCRIPT_CSS = 'script[type="text/plain"][data-cookieyes]';
+				const CATEGORY_ATTR = 'data-cookieyes';
+				const CATEGORY_PREFIX = 'cookieyes-';
+				const SRC_ATTR = 'data-src';
+				const REPLACED_ATTRS = [ 'type', 'nonce', SRC_ATTR ];
+				const CONSENT_EVENT = 'cookieyes_consent_update';
+
+				// Written by CookieYes: `cookieyes-consent=consentid:abc,consent:yes,action:yes,necessary:yes,analytics:no`.
+				const CONSENT_COOKIE = 'cookieyes-consent';
+				const YES = 'yes';
+
 				const { nonce } = document.currentScript;
 
-				const readConsent = () => {
-					const cookie = document.cookie.match(/(?:^|; )cookieyes-consent=([^;]*)/)?.[1] ?? '';
-					return Object.fromEntries(decodeURIComponent(cookie).split(',').map((part) => part.split(':')));
-				};
+				enableConsentedScripts();
+				document.addEventListener( CONSENT_EVENT, enableConsentedScripts );
 
-				const enableScripts = () => {
+				function enableConsentedScripts() {
 					const consent = readConsent();
+					if ( ! consent ) return;
 
-					document.querySelectorAll('script[type="text/plain"][data-cookieyes]').forEach((blocked) => {
-						const category = blocked.dataset.cookieyes.replace('cookieyes-', '');
+					document.querySelectorAll( BLOCKED_SCRIPT_CSS ).forEach( ( blockedScript ) => {
+						const category = blockedScript.getAttribute( CATEGORY_ATTR ).replace( CATEGORY_PREFIX, '' );
 
-						if (consent.consentid && ! (category in consent)) {
-							console.warn(`[brave-hooks] script niet geladen: categorie "${category}" bestaat niet in CookieYes`, blocked);
-						}
-						if (consent[category] !== 'yes') return;
+						if ( ! ( category in consent ) ) warnUnknownCategory( category, blockedScript );
+						if ( consent[ category ] === YES ) blockedScript.replaceWith( createEnabledScript( blockedScript ) );
+					} );
+				}
 
-						const script = document.createElement('script');
-						for (const { name, value } of blocked.attributes) {
-							if (! ['type', 'nonce', 'data-src'].includes(name)) script.setAttribute(name, value);
-						}
-						script.nonce = nonce;
-						script.async = blocked.hasAttribute('async');
-						script.text = blocked.text;
-						if (blocked.dataset.src) script.src = blocked.dataset.src;
-						blocked.replaceWith(script);
-					});
-				};
+				function readConsent() {
+					const cookies = document.cookie.split( '; ' );
+					const consentCookie = cookies.find( ( cookie ) => cookie.startsWith( `${ CONSENT_COOKIE }=` ) );
+					if ( ! consentCookie ) return undefined;
 
-				enableScripts();
-				document.addEventListener('cookieyes_consent_update', enableScripts);
-			})();
+					const pairs = consentCookie.replace( `${ CONSENT_COOKIE }=`, '' ).split( ',' );
+					return Object.fromEntries( pairs.map( ( pair ) => pair.split( ':' ) ) );
+				}
+
+				function warnUnknownCategory( category, blockedScript ) {
+					console.warn( `[brave-hooks] script niet geladen: categorie "${ category }" bestaat niet in CookieYes`, blockedScript );
+				}
+
+				// Changing the type of the existing element does not run it, so a new one takes its place.
+				function createEnabledScript( blockedScript ) {
+					const script = document.createElement( 'script' );
+					const attributes = [ ...blockedScript.attributes ].filter( ( { name } ) => ! REPLACED_ATTRS.includes( name ) );
+					attributes.forEach( ( { name, value } ) => script.setAttribute( name, value ) );
+
+					script.nonce = nonce;
+					script.async = blockedScript.async;
+					script.text = blockedScript.text;
+
+					const src = blockedScript.getAttribute( SRC_ATTR );
+					if ( src ) script.src = src;
+
+					return script;
+				}
+			} )();
 		JS;
 
 		wp_print_inline_script_tag($script);
