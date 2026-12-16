@@ -492,4 +492,13 @@ class GravityForms
 
 		return (string) preg_replace($pattern, '$0' . $counter, $html->get_updated_html(), 1);
 	}
+
+	/**
+	 * GF lacks a Dutch counter text.
+	 */
+	#[Filter('gform_text_counter_template')]
+	public function textCounterTemplate(): string
+	{
+		return '{current} van maximaal {max} tekens';
+	}
 }
