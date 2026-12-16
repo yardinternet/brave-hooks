@@ -59,19 +59,32 @@ The attribute is repeatable: with several `#[Plugin]` attributes the hooks are r
 
 ### External scripts
 
-Analytics and other third-party scripts from `config/external-scripts.php`, loaded only after consent when CookieYes is active.
+Analytics and other third-party scripts, configured in the project's own `config/external-scripts.php` and printed in `wp_footer`.
 
 ```php
 return [
     'gtm'        => ['enabled' => 'production' === wp_get_environment_type(), 'id' => 'G-XXXXXXXXXX'],
-    'meta-pixel' => ['enabled' => true, 'id' => '123456789012345', 'category' => 'advertisement'],
+    'matomo'     => ['enabled' => true, 'id' => '1', 'url' => 'https://example.matomo.cloud'],
+    'meta-pixel' => ['enabled' => true, 'id' => '123456789012345'],
 ];
 ```
 
-- Keys: `siteimprove`, `clarity`, `silktide`, `monsido`, `gtm` (gtag), `tagmanager`, `matomo` (plus `url`), `hotjar`, `meta-pixel`, `linkedin`.
-- Without CookieYes the scripts are normal `<script>` tags. Test that the site's own cookie banner blocks them.
-- `category` is a CookieYes slug, default `analytics` (`advertisement` for Meta Pixel and LinkedIn). An unknown category loads nothing and logs a `console.warn`.
-- Do not forget to add the script hosts to the site's CSP (`config/csp.php`).
+- Keys: `siteimprove`, `clarity`, `silktide`, `monsido`, `gtm` (gtag), `tagmanager`, `matomo` (also needs an `https` `url`), `hotjar`, `meta-pixel`, `linkedin`.
+- A script is printed only when `enabled` is `true` and an `id` is set.
+- The CookieYes category is fixed per script: `advertisement` for Meta Pixel and LinkedIn, `analytics` for the rest.
+
+#### With CookieYes
+
+- The external script tags get `type="text/plain"`, with their `src` moved to `data-src`, so the browser does not run them.
+- On every page, and again when consent changes (`cookieyes_consent_update`), a footer script reads the `cookieyes-consent` cookie and swaps each blocked script for a runnable copy once its category has consent.
+- The small inline setup snippets (`dataLayer`, `_paq`, `fbq` queue, …) always run; they only queue calls and set no cookies until the external script loads.
+- A category CookieYes does not know is not loaded and logs a `console.warn`.
+
+#### Without CookieYes
+
+- The scripts are normal `<script>` tags that load straight away. Test that the site's own cookie banner blocks them.
+
+Do not forget to add the script hosts to the site's CSP (`config/csp.php`).
 
 ## About us
 
