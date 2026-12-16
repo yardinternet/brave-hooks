@@ -11,45 +11,43 @@ class ExternalScripts
 	#[Action('wp_footer')]
 	public function addSiteimprove(): void
 	{
-		if (! $this->shouldLoad('siteimprove')) {
+		if (! $this->enabled('siteimprove') || null === $id = $this->id('siteimprove')) {
 			return;
 		}
 
-		$id = $this->id('siteimprove');
-
-		$src = sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id));
-
-		$this->printScript('siteimprove', $src);
+		wp_print_script_tag([
+			'src' => sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id)),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addClarity(): void
 	{
-		if (! $this->shouldLoad('clarity')) {
+		if (! $this->enabled('clarity') || null === $id = $this->id('clarity')) {
 			return;
 		}
 
-		$id = $this->id('clarity');
-
-		$src = 'https://www.clarity.ms/tag/' . rawurlencode($id);
 		$snippet = <<<'JS'
 			window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('clarity', $src);
+		wp_print_script_tag([
+			'src' => 'https://www.clarity.ms/tag/' . rawurlencode($id),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addSilktide(): void
 	{
-		if (! $this->shouldLoad('silktide')) {
+		if (! $this->enabled('silktide') || null === $id = $this->id('silktide')) {
 			return;
 		}
 
-		$id = $this->id('silktide');
-
-		$src = sprintf('https://analytics.silktide.com/%s.js', rawurlencode($id));
 		$snippet = <<<'JS'
 			(function (s,i,l,k,y) {
 				s[i] = s[i] || y;
@@ -60,17 +58,19 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('silktide', $src);
+		wp_print_script_tag([
+			'src' => sprintf('https://analytics.silktide.com/%s.js', rawurlencode($id)),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addMonsido(): void
 	{
-		if (! $this->shouldLoad('monsido')) {
+		if (! $this->enabled('monsido') || null === $id = $this->id('monsido')) {
 			return;
 		}
-
-		$id = $this->id('monsido');
 
 		$src = 'https://app-script.monsido.com/v2/monsido-script.js';
 		$config = wp_json_encode([
@@ -91,123 +91,114 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('monsido', $src);
+		wp_print_script_tag([
+			'src' => $src,
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addGtag(): void
 	{
-		if (! $this->shouldLoad('gtm')) {
+		if (! $this->enabled('gtm') || null === $id = $this->id('gtm')) {
 			return;
 		}
 
-		$id = $this->id('gtm');
-
-		$src = add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js');
-		$id = wp_json_encode($id);
+		$jsonId = wp_json_encode($id);
 		$snippet = <<<JS
 			window.dataLayer = window.dataLayer || [];
 			function gtag() { dataLayer.push(arguments); }
 			gtag('js', new Date());
-			gtag('config', {$id});
+			gtag('config', {$jsonId});
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('gtm', $src);
+		wp_print_script_tag([
+			'src' => add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js'),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addTagManager(): void
 	{
-		if (! $this->shouldLoad('tagmanager')) {
+		if (! $this->enabled('tagmanager') || null === $id = $this->id('tagmanager')) {
 			return;
 		}
 
-		$id = $this->id('tagmanager');
-
-		$src = add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js');
 		$snippet = <<<'JS'
 			window.dataLayer = window.dataLayer || [];
 			window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('tagmanager', $src);
+		wp_print_script_tag([
+			'src' => add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js'),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addMatomo(): void
 	{
-		if (! $this->shouldLoad('matomo')) {
+		if (! $this->enabled('matomo') || null === $id = $this->id('matomo')) {
 			return;
 		}
 
-		$url = $this->matomoUrl();
-		if (null === $url) {
+		if ('' === $url = sanitize_url(config('external-scripts.matomo.url'), ['https'])) {
 			return;
 		}
 
-		$id = $this->id('matomo');
-
-		$src = $url . 'matomo.js';
-		$trackerUrl = wp_json_encode($url . 'matomo.php');
-		$id = wp_json_encode($id);
+		$trackerUrl = wp_json_encode(trailingslashit($url) . 'matomo.php');
+		$jsonId = wp_json_encode($id);
 		$snippet = <<<JS
 			var _paq = window._paq = window._paq || [];
 			_paq.push(['trackPageView']);
 			_paq.push(['enableLinkTracking']);
 			_paq.push(['setTrackerUrl', {$trackerUrl}]);
-			_paq.push(['setSiteId', {$id}]);
+			_paq.push(['setSiteId', {$jsonId}]);
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('matomo', $src);
-	}
-
-	private function matomoUrl(): ?string
-	{
-		$url = config('external-scripts.matomo.url');
-		$parts = is_string($url) && filter_var($url, FILTER_VALIDATE_URL) ? parse_url($url) : false;
-		if (! is_array($parts) || 'https' !== ($parts['scheme'] ?? null) || ! isset($parts['host'])) {
-			return null;
-		}
-
-		$port = isset($parts['port']) ? ':' . $parts['port'] : '';
-
-		return 'https://' . $parts['host'] . $port . rtrim($parts['path'] ?? '', '/') . '/';
+		wp_print_script_tag([
+			'src' => sprintf('https://cdn.matomo.cloud/%s/matomo.js', wp_parse_url($url, PHP_URL_HOST)),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addHotjar(): void
 	{
-		if (! $this->shouldLoad('hotjar')) {
+		if (! $this->enabled('hotjar') || null === $id = $this->id('hotjar')) {
 			return;
 		}
 
-		$id = $this->id('hotjar');
-
-		$src = sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id));
-		$id = wp_json_encode($id);
+		$jsonId = wp_json_encode($id);
 		$snippet = <<<JS
 			window.hj = window.hj || function () { (hj.q = hj.q || []).push(arguments); };
-			window._hjSettings = {hjid: {$id}, hjsv: 6};
+			window._hjSettings = {hjid: {$jsonId}, hjsv: 6};
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('hotjar', $src);
+		wp_print_script_tag([
+			'src' => sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id)),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addMetaPixel(): void
 	{
-		if (! $this->shouldLoad('meta-pixel')) {
+		if (! $this->enabled('meta-pixel') || null === $id = $this->id('meta-pixel')) {
 			return;
 		}
 
-		$id = $this->id('meta-pixel');
-
-		$src = 'https://connect.facebook.net/en_US/fbevents.js';
-		$id = wp_json_encode($id);
+		$jsonId = wp_json_encode($id);
 		// The vendor snippet also injects fbevents.js itself; that part is left to printScript().
 		$snippet = <<<JS
 			if (! window.fbq) {
@@ -220,27 +211,28 @@ class ExternalScripts
 				fbq.version = '2.0';
 				fbq.queue = [];
 			}
-			fbq('init', {$id});
+			fbq('init', {$jsonId});
 			fbq('track', 'PageView');
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('meta-pixel', $src, CookieYes::ADVERTISEMENT_CATEGORY);
+		wp_print_script_tag([
+			'src' => 'https://connect.facebook.net/en_US/fbevents.js',
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ADVERTISEMENT_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addLinkedIn(): void
 	{
-		if (! $this->shouldLoad('linkedin')) {
+		if (! $this->enabled('linkedin') || null === $id = $this->id('linkedin')) {
 			return;
 		}
 
-		$id = $this->id('linkedin');
-
-		$src = 'https://snap.licdn.com/li.lms-analytics/insight.min.js';
-		$id = wp_json_encode($id);
+		$jsonId = wp_json_encode($id);
 		$snippet = <<<JS
-			window._linkedin_partner_id = {$id};
+			window._linkedin_partner_id = {$jsonId};
 			window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
 			window._linkedin_data_partner_ids.push(window._linkedin_partner_id);
 			if (! window.lintrk) {
@@ -250,29 +242,20 @@ class ExternalScripts
 		JS;
 
 		wp_print_inline_script_tag($snippet);
-		$this->printScript('linkedin', $src, CookieYes::ADVERTISEMENT_CATEGORY);
-	}
-
-	private function shouldLoad(string $name): bool
-	{
-		return config("external-scripts.{$name}.enabled", false) && '' !== $this->id($name);
-	}
-
-	private function id(string $name): string
-	{
-		$id = config("external-scripts.{$name}.id");
-
-		return is_string($id) || is_int($id) ? (string) $id : '';
-	}
-
-	private function printScript(string $name, string $src, string $defaultCategory = CookieYes::ANALYTICS_CATEGORY): void
-	{
-		$category = config("external-scripts.{$name}.category", $defaultCategory);
-
 		wp_print_script_tag([
-			'src' => $src,
+			'src' => 'https://snap.licdn.com/li.lms-analytics/insight.min.js',
 			'async' => true,
-			CookieYes::DATA_ATTRIBUTE => CookieYes::CATEGORY_PREFIX . (is_string($category) ? $category : ''),
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ADVERTISEMENT_CATEGORY,
 		]);
+	}
+
+	protected function enabled(string $name): bool
+	{
+		return config("external-scripts.{$name}.enabled", false);
+	}
+
+	protected function id(string $name): ?string
+	{
+		return config("external-scripts.{$name}.id", null);
 	}
 }

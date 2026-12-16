@@ -12,11 +12,11 @@ class CookieYes
 {
 	public const DATA_ATTRIBUTE = 'data-cookieyes';
 	public const CATEGORY_PREFIX = 'cookieyes-';
-	public const NECESSARY_CATEGORY = 'necessary';
-	public const FUNCTIONAL_CATEGORY = 'functional';
-	public const ANALYTICS_CATEGORY = 'analytics';
-	public const PERFORMANCE_CATEGORY = 'performance';
-	public const ADVERTISEMENT_CATEGORY = 'advertisement';
+	public const NECESSARY_CATEGORY = self::CATEGORY_PREFIX . 'necessary';
+	public const FUNCTIONAL_CATEGORY = self::CATEGORY_PREFIX . 'functional';
+	public const ANALYTICS_CATEGORY = self::CATEGORY_PREFIX . 'analytics';
+	public const PERFORMANCE_CATEGORY = self::CATEGORY_PREFIX . 'performance';
+	public const ADVERTISEMENT_CATEGORY = self::CATEGORY_PREFIX . 'advertisement';
 
 	/**
 	 *  @param array<string, mixed> $attrs
