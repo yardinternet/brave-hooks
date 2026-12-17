@@ -272,7 +272,7 @@ class ExternalScripts
 
 	protected function id(string $name): ?string
 	{
-		return config("external-scripts.{$name}.id", null);
+		return config("external-scripts.{$name}.id", null) ?: null;
 	}
 
 	protected function url(string $name): ?string
