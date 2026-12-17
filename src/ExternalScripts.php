@@ -255,7 +255,7 @@ class ExternalScripts
 		if (! $this->enabled('brabant-alert') || null === $id = $this->id('brabant-alert')) {
 			return;
 		}
-		if ( wp_get_environment_type() !== 'production') {
+		if (wp_get_environment_type() !== 'production') {
 			$id = 'test';
 		}
 
@@ -268,7 +268,7 @@ class ExternalScripts
 		if (! $this->enabled('zeeland-veilig') || null === $id = $this->id('zeeland-veilig')) {
 			return;
 		}
-		if ( wp_get_environment_type() !== 'production') {
+		if (wp_get_environment_type() !== 'production') {
 			$id = 'test';
 		}
 
@@ -276,14 +276,13 @@ class ExternalScripts
 		wp_enqueue_script('zeeland-veilig', sprintf('https://meldingen.zeelandveilig.nl/public/widget/%s.js', $id));
 	}
 
-
 	#[Action('wp_enqueue_scripts')]
 	public function addFryslanVeilig(): void
 	{
 		if (! $this->enabled('fryslan-veilig') || null === $id = $this->id('fryslan-veilig')) {
 			return;
 		}
-		if ( wp_get_environment_type() !== 'production') {
+		if (wp_get_environment_type() !== 'production') {
 			$id = 'test';
 		}
 		wp_enqueue_script('fryslan-veilig', sprintf('https://meldingen.fryslanveilig.nl/public/widget/%s.js', $id));
@@ -295,14 +294,13 @@ class ExternalScripts
 		if (! $this->enabled('hollands-midden-veilig') || null === $id = $this->id('hollands-midden-veilig')) {
 			return;
 		}
-		if ( wp_get_environment_type() !== 'production') {
+		if (wp_get_environment_type() !== 'production') {
 			$id = 'test';
 		}
 
 		wp_enqueue_style('hollands-midden-veilig', sprintf('https://meldingen.hollandsmiddenveilig.nl/theme/widget.css'));
 		wp_enqueue_script('hollands-midden-veilig', sprintf('https://meldingen.hollandsmiddenveilig.nl/public/widget/%s.js', $id));
 	}
-
 
 	protected function enabled(string $name): bool
 	{
@@ -314,8 +312,8 @@ class ExternalScripts
 		return config("external-scripts.{$name}.id", null);
 	}
 
-	protected function url(string $name): ?string {
+	protected function url(string $name): ?string
+	{
 		return sanitize_url(config("external-scripts.{$name}.url", ''), ['https']) ?: null;
 	}
-
 }
