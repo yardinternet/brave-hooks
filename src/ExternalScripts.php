@@ -250,56 +250,19 @@ class ExternalScripts
 	}
 
 	#[Action('wp_enqueue_scripts')]
-	public function addBrabantAlert(): void
+	public function addSafetyRegionWidget(): void
 	{
-		if (! $this->enabled('brabant-alert') || null === $id = $this->id('brabant-alert')) {
+		if (! $this->enabled('safety-region') || (null === $id = $this->id('safety-region')) || (null === $url = $this->url('safety-region'))) {
 			return;
 		}
 		if (wp_get_environment_type() !== 'production') {
 			$id = 'test';
 		}
 
-		wp_enqueue_style('brabant-alert', sprintf('https://meldingen.brabantalert.nl/theme/widget.css'));
-		wp_enqueue_script('brabant-alert', sprintf('https://meldingen.brabantalert.nl/public/widget/%s.js', $id));
-	}
-
-	public function addZeelandVeilig(): void
-	{
-		if (! $this->enabled('zeeland-veilig') || null === $id = $this->id('zeeland-veilig')) {
-			return;
+		if (config('safety-region.style', false)) {
+			wp_enqueue_style('safety-region', sprintf('%s/theme/widget.css', untrailingslashit($url)));
 		}
-		if (wp_get_environment_type() !== 'production') {
-			$id = 'test';
-		}
-
-		wp_enqueue_style('zeeland-veilig', sprintf('https://meldingen.zeelandveilig.nl/theme/widget.css'));
-		wp_enqueue_script('zeeland-veilig', sprintf('https://meldingen.zeelandveilig.nl/public/widget/%s.js', $id));
-	}
-
-	#[Action('wp_enqueue_scripts')]
-	public function addFryslanVeilig(): void
-	{
-		if (! $this->enabled('fryslan-veilig') || null === $id = $this->id('fryslan-veilig')) {
-			return;
-		}
-		if (wp_get_environment_type() !== 'production') {
-			$id = 'test';
-		}
-		wp_enqueue_script('fryslan-veilig', sprintf('https://meldingen.fryslanveilig.nl/public/widget/%s.js', $id));
-	}
-
-	#[Action('wp_enqueue_scripts')]
-	public function addHollandsMiddenVeilig(): void
-	{
-		if (! $this->enabled('hollands-midden-veilig') || null === $id = $this->id('hollands-midden-veilig')) {
-			return;
-		}
-		if (wp_get_environment_type() !== 'production') {
-			$id = 'test';
-		}
-
-		wp_enqueue_style('hollands-midden-veilig', sprintf('https://meldingen.hollandsmiddenveilig.nl/theme/widget.css'));
-		wp_enqueue_script('hollands-midden-veilig', sprintf('https://meldingen.hollandsmiddenveilig.nl/public/widget/%s.js', $id));
+		wp_enqueue_script('safety-region', sprintf('%s/public/widget/%s.js', untrailingslashit($url), rawurlencode($id)));
 	}
 
 	protected function enabled(string $name): bool
