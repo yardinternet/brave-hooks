@@ -57,6 +57,35 @@ class ACF
 
 The attribute is repeatable: with several `#[Plugin]` attributes the hooks are registered when any of the plugins is active.
 
+### External scripts
+
+Analytics and other third-party scripts, configured in the project's own `config/external-scripts.php` and printed in `wp_footer`.
+
+```php
+return [
+    'gtm'        => ['enabled' => 'production' === wp_get_environment_type(), 'id' => 'G-XXXXXXXXXX'],
+    'matomo'     => ['enabled' => true, 'id' => '1', 'url' => 'https://example.matomo.cloud'],
+    'meta-pixel' => ['enabled' => true, 'id' => '123456789012345'],
+];
+```
+
+- Keys: `siteimprove`, `clarity`, `silktide`, `monsido`, `gtm` (gtag), `tagmanager`, `matomo` (also needs an `https` `url`), `hotjar`, `meta-pixel`, `linkedin`.
+- A script is printed only when `enabled` is `true` and an `id` is set.
+- The CookieYes category is fixed per script: `advertisement` for Meta Pixel and LinkedIn, `analytics` for the rest.
+
+#### With CookieYes
+
+- The external script tags get `type="text/plain"`, with their `src` moved to `data-src`, so the browser does not run them.
+- On every page, and again when consent changes (`cookieyes_consent_update`), a footer script reads the `cookieyes-consent` cookie and swaps each blocked script for a runnable copy once its category has consent.
+- The small inline setup snippets (`dataLayer`, `_paq`, `fbq` queue, …) always run; they only queue calls and set no cookies until the external script loads.
+- A category CookieYes does not know is not loaded and logs a `console.warn`.
+
+#### Without CookieYes
+
+- The scripts are normal `<script>` tags that load straight away. Test that the site's own cookie banner blocks them.
+
+Do not forget to add the script hosts to the site's CSP (`config/csp.php`).
+
 ## About us
 
 [![banner](https://raw.githubusercontent.com/yardinternet/.github/refs/heads/main/profile/assets/small-banner-github.svg)](https://www.yard.nl/werken-bij/)

@@ -8,76 +8,73 @@ use Yard\Hook\Action;
 
 class ExternalScripts
 {
-	public const COOKIEYES_DATA_ATTRIBUTE = 'data-cookieyes';
-	public const COOKIEYES_ANALYTICS_CATEGORY = 'cookieyes-analytics';
-
 	#[Action('wp_footer')]
 	public function addSiteimprove(): void
 	{
-		if (! config('external-scripts.siteimprove.enabled', false) || null === config('external-scripts.siteimprove.id', null)) {
+		if (! $this->enabled('siteimprove') || null === $id = $this->id('siteimprove')) {
 			return;
 		}
 
 		wp_print_script_tag([
-			'src' => sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', config('external-scripts.siteimprove.id', null)),
-			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
+			'src' => sprintf('https://siteimproveanalytics.com/js/siteanalyze_%s.js', rawurlencode($id)),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
 		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addClarity(): void
 	{
-		if (! config('external-scripts.clarity.enabled', false) || null === config('external-scripts.clarity.id', null)) {
+		if (! $this->enabled('clarity') || null === $id = $this->id('clarity')) {
 			return;
 		}
 
-		$clarityId = wp_json_encode((string) config('external-scripts.clarity.id', null));
-
-		$scriptContent = <<<JS
-			(function(c,l,a,r,i,t,y){
-				c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-				t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-				y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-			})(window, document, "clarity", "script", {$clarityId});
+		$snippet = <<<'JS'
+			window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
 		JS;
 
-		wp_print_inline_script_tag($scriptContent, [self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY]);
+		wp_print_inline_script_tag($snippet);
+		wp_print_script_tag([
+			'src' => 'https://www.clarity.ms/tag/' . rawurlencode($id),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addSilktide(): void
 	{
-		if (! config('external-scripts.silktide.enabled', false) || null === config('external-scripts.silktide.id', null)) {
+		if (! $this->enabled('silktide') || null === $id = $this->id('silktide')) {
 			return;
 		}
 
-		wp_print_script_tag([
-			'src' => sprintf('https://analytics.silktide.com/%s.js', config('external-scripts.silktide.id', null)),
-			'async' => true,
-			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
-		]);
-		wp_print_inline_script_tag(
-			"(function (s,i,l,k,y) {
+		$snippet = <<<'JS'
+			(function (s,i,l,k,y) {
 				s[i] = s[i] || y;
 				s[l] = s[l] || [];
 				s[k] = function(e, p) { p = p || {}; p.event = e; s[l].push(p); };
 				s[k]('page_load');
-			})(window, 'stConfig', 'stEvents', 'silktide', {});",
-			[
-				self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
-			]
-		);
+			})(window, 'stConfig', 'stEvents', 'silktide', {});
+		JS;
+
+		wp_print_inline_script_tag($snippet);
+		wp_print_script_tag([
+			'src' => sprintf('https://analytics.silktide.com/%s.js', rawurlencode($id)),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
 	}
 
 	#[Action('wp_footer')]
 	public function addMonsido(): void
 	{
-		if (! config('external-scripts.monsido.enabled', false) || null === config('external-scripts.monsido.id', null)) {
+		if (! $this->enabled('monsido') || null === $id = $this->id('monsido')) {
 			return;
 		}
 
-		$monsidoConfig = [
-			'token' => config('external-scripts.monsido.id', null),
+		$src = 'https://app-script.monsido.com/v2/monsido-script.js';
+		$config = wp_json_encode([
+			'token' => $id,
 			'statistics' => [
 				'enabled' => true,
 				'cookieLessTracking' => true,
@@ -88,42 +85,177 @@ class ExternalScripts
 					'documentExt' => ['.docx', '.pdf'],
 				],
 			],
-		];
-		// TODO: config overschrijfbaar maken
+		]);
+		$snippet = <<<JS
+			window._monsido = window._monsido || {$config};
+		JS;
 
-		wp_print_inline_script_tag(
-			sprintf('window._monsido = window._monsido || %s', wp_json_encode($monsidoConfig, JSON_PRETTY_PRINT)) . ';' . PHP_EOL
-		);
+		wp_print_inline_script_tag($snippet);
 		wp_print_script_tag([
-			'src' => 'https://app-script.monsido.com/v2/monsido-script.js',
+			'src' => $src,
 			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
 		]);
 	}
 
 	#[Action('wp_footer')]
-	public function addGoogleTagManager(): void
+	public function addGtag(): void
 	{
-		if (! config('external-scripts.gtm.enabled', false) || null === config('external-scripts.gtm.id', null)) {
+		if (! $this->enabled('gtm') || null === $id = $this->id('gtm')) {
 			return;
 		}
 
-		$gtmId = config('external-scripts.gtm.id', null);
-
-		$gtmIdJson = wp_json_encode((string) $gtmId);
-		wp_print_inline_script_tag(
-			<<<JS
+		$jsonId = wp_json_encode($id);
+		$snippet = <<<JS
 			window.dataLayer = window.dataLayer || [];
-			function gtag(){dataLayer.push(arguments);}
+			function gtag() { dataLayer.push(arguments); }
 			gtag('js', new Date());
-			gtag('config', {$gtmIdJson});
-			JS,
-			[self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY]
-		);
+			gtag('config', {$jsonId});
+		JS;
 
+		wp_print_inline_script_tag($snippet);
 		wp_print_script_tag([
-			'src' => add_query_arg(['id' => $gtmId], 'https://www.googletagmanager.com/gtag/js'),
+			'src' => add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtag/js'),
 			'async' => true,
-			self::COOKIEYES_DATA_ATTRIBUTE => self::COOKIEYES_ANALYTICS_CATEGORY,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
 		]);
+	}
+
+	#[Action('wp_footer')]
+	public function addTagManager(): void
+	{
+		if (! $this->enabled('tagmanager') || null === $id = $this->id('tagmanager')) {
+			return;
+		}
+
+		$snippet = <<<'JS'
+			window.dataLayer = window.dataLayer || [];
+			window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+		JS;
+
+		wp_print_inline_script_tag($snippet);
+		wp_print_script_tag([
+			'src' => add_query_arg(['id' => rawurlencode($id)], 'https://www.googletagmanager.com/gtm.js'),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
+	}
+
+	#[Action('wp_footer')]
+	public function addMatomo(): void
+	{
+		if (! $this->enabled('matomo') || null === $id = $this->id('matomo')) {
+			return;
+		}
+
+		if ('' === $url = sanitize_url(config('external-scripts.matomo.url'), ['https'])) {
+			return;
+		}
+
+		$trackerUrl = wp_json_encode(trailingslashit($url) . 'matomo.php');
+		$jsonId = wp_json_encode($id);
+		$snippet = <<<JS
+			var _paq = window._paq = window._paq || [];
+			_paq.push(['trackPageView']);
+			_paq.push(['enableLinkTracking']);
+			_paq.push(['setTrackerUrl', {$trackerUrl}]);
+			_paq.push(['setSiteId', {$jsonId}]);
+		JS;
+
+		wp_print_inline_script_tag($snippet);
+		wp_print_script_tag([
+			'src' => sprintf('https://cdn.matomo.cloud/%s/matomo.js', wp_parse_url($url, PHP_URL_HOST)),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
+	}
+
+	#[Action('wp_footer')]
+	public function addHotjar(): void
+	{
+		if (! $this->enabled('hotjar') || null === $id = $this->id('hotjar')) {
+			return;
+		}
+
+		$jsonId = wp_json_encode($id);
+		$snippet = <<<JS
+			window.hj = window.hj || function () { (hj.q = hj.q || []).push(arguments); };
+			window._hjSettings = {hjid: {$jsonId}, hjsv: 6};
+		JS;
+
+		wp_print_inline_script_tag($snippet);
+		wp_print_script_tag([
+			'src' => sprintf('https://static.hotjar.com/c/hotjar-%s.js?sv=6', rawurlencode($id)),
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ANALYTICS_CATEGORY,
+		]);
+	}
+
+	#[Action('wp_footer')]
+	public function addMetaPixel(): void
+	{
+		if (! $this->enabled('meta-pixel') || null === $id = $this->id('meta-pixel')) {
+			return;
+		}
+
+		$jsonId = wp_json_encode($id);
+		// The vendor snippet also injects fbevents.js itself; that part is left to printScript().
+		$snippet = <<<JS
+			if (! window.fbq) {
+				const fbq = window.fbq = function () {
+					fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments);
+				};
+				window._fbq = window._fbq || fbq;
+				fbq.push = fbq;
+				fbq.loaded = true;
+				fbq.version = '2.0';
+				fbq.queue = [];
+			}
+			fbq('init', {$jsonId});
+			fbq('track', 'PageView');
+		JS;
+
+		wp_print_inline_script_tag($snippet);
+		wp_print_script_tag([
+			'src' => 'https://connect.facebook.net/en_US/fbevents.js',
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ADVERTISEMENT_CATEGORY,
+		]);
+	}
+
+	#[Action('wp_footer')]
+	public function addLinkedIn(): void
+	{
+		if (! $this->enabled('linkedin') || null === $id = $this->id('linkedin')) {
+			return;
+		}
+
+		$jsonId = wp_json_encode($id);
+		$snippet = <<<JS
+			window._linkedin_partner_id = {$jsonId};
+			window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+			window._linkedin_data_partner_ids.push(window._linkedin_partner_id);
+			if (! window.lintrk) {
+				window.lintrk = function (a, b) { window.lintrk.q.push([a, b]); };
+				window.lintrk.q = [];
+			}
+		JS;
+
+		wp_print_inline_script_tag($snippet);
+		wp_print_script_tag([
+			'src' => 'https://snap.licdn.com/li.lms-analytics/insight.min.js',
+			'async' => true,
+			CookieYes::DATA_ATTRIBUTE => CookieYes::ADVERTISEMENT_CATEGORY,
+		]);
+	}
+
+	protected function enabled(string $name): bool
+	{
+		return config("external-scripts.{$name}.enabled", false);
+	}
+
+	protected function id(string $name): ?string
+	{
+		return config("external-scripts.{$name}.id", null);
 	}
 }
