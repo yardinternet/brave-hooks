@@ -148,12 +148,11 @@ class ExternalScripts
 			return;
 		}
 
-		$url = $this->cleanMatomoUrl();
-		if (null === $url) {
+		if ('' === $url = sanitize_url(config('external-scripts.matomo.url'), ['https'])) {
 			return;
 		}
 
-		$trackerUrl = wp_json_encode($url . 'matomo.php');
+		$trackerUrl = wp_json_encode(trailingslashit($url) . 'matomo.php');
 		$jsonId = wp_json_encode($id);
 		$snippet = <<<JS
 			var _paq = window._paq = window._paq || [];
@@ -248,18 +247,6 @@ class ExternalScripts
 			'async' => true,
 			CookieYes::DATA_ATTRIBUTE => CookieYes::ADVERTISEMENT_CATEGORY,
 		]);
-	}
-
-	protected function cleanMatomoUrl(): ?string
-	{
-		$parts = wp_parse_url((string) config('external-scripts.matomo.url'));
-		if ('https' !== ($parts['scheme'] ?? null) || ! isset($parts['host'])) {
-			return null;
-		}
-
-		$port = isset($parts['port']) ? ":{$parts['port']}" : '';
-
-		return "https://{$parts['host']}{$port}" . rtrim($parts['path'] ?? '', '/') . '/';
 	}
 
 	protected function enabled(string $name): bool
