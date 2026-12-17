@@ -259,7 +259,7 @@ class ExternalScripts
 			$id = 'test';
 		}
 
-		if (config('safety-region.style', false)) {
+		if (config('external-scripts.safety-region.style', false)) {
 			wp_enqueue_style('safety-region', sprintf('%s/theme/widget.css', untrailingslashit($url)));
 		}
 		wp_enqueue_script('safety-region', sprintf('%s/public/widget/%s.js', untrailingslashit($url), rawurlencode($id)));
