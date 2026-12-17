@@ -242,4 +242,21 @@ class FacetWP
 
 		return wp_get_script_tag(['src' => $url]);
 	}
+
+	/** @see https://facetwp.com/how-to-pass-authentication-data-through-rest-api-requests/ */
+	#[Action('facetwp_scripts', 100)]
+	public function addNonceToRefresh(): void
+	{
+		$script = <<<JS
+		document.addEventListener('facetwp-loaded', function() {
+			if (! FWP.loaded) {
+			FWP.hooks.addFilter('facetwp/ajax_settings', function(settings) {
+				settings.headers = { 'X-WP-Nonce': FWP_JSON.nonce };
+				return settings;
+			});
+			}
+		});
+		JS;
+		wp_print_inline_script_tag($script);
+	}
 }
