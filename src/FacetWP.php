@@ -236,7 +236,7 @@ class FacetWP
 	#[Filter('facetwp_asset_html')]
 	public function filterAssetHtml(string $html, string $url): string
 	{
-		if (! str_ends_with($url, '.js')) {
+		if (! str_ends_with(wp_parse_url($url, PHP_URL_PATH) ?: '', '.js')) {
 			return $html;
 		}
 
