@@ -71,4 +71,10 @@ class SimpleHistory
 	{
 		return str_ends_with(strtolower(wp_get_current_user()->user_email), self::YARD_EMAIL_DOMAIN);
 	}
+
+	#[Filter('simple_history/privacy/anonymize_ip_address')]
+	public function dontAnonymizeIp(): bool
+	{
+		return false;
+	}
 }
