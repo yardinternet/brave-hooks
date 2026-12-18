@@ -244,16 +244,17 @@ class Gutenberg
 	}
 
 	/**
-	 * Filter theme.json to remove "textIndent" control
+	 * Filter theme.json to remove the "textIndent" and "textShadow" (WP 7.2) controls
 	 */
 	#[Filter('wp_theme_json_data_theme')]
-	public function disableTextIndent(\WP_Theme_JSON_Data $themeJson): \WP_Theme_JSON_Data
+	public function disableTypographyControls(\WP_Theme_JSON_Data $themeJson): \WP_Theme_JSON_Data
 	{
 		return $themeJson->update_with([
 			'version' => 3,
 			'settings' => [
 				'typography' => [
 					'textIndent' => false,
+					'textShadow' => false,
 				],
 			],
 		]);
