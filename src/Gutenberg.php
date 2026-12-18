@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yard\Brave\Hooks;
 
+use Yard\Hook\Action;
 use Yard\Hook\Filter;
 
 #[Plugin('yard-gutenberg/yard-gutenberg.php')]
@@ -244,16 +245,17 @@ class Gutenberg
 	}
 
 	/**
-	 * Filter theme.json to remove "textIndent" control
+	 * Filter theme.json to remove the "textIndent" and "textShadow" (WP 7.2) controls
 	 */
 	#[Filter('wp_theme_json_data_theme')]
-	public function disableTextIndent(\WP_Theme_JSON_Data $themeJson): \WP_Theme_JSON_Data
+	public function disableTypographyControls(\WP_Theme_JSON_Data $themeJson): \WP_Theme_JSON_Data
 	{
 		return $themeJson->update_with([
 			'version' => 3,
 			'settings' => [
 				'typography' => [
 					'textIndent' => false,
+					'textShadow' => false,
 				],
 			],
 		]);
@@ -292,6 +294,15 @@ class Gutenberg
 		$settings['__experimentalBlockBindingsSupportedAttributes'] = [];
 
 		return $settings;
+	}
+
+	/**
+	 * Remove the "Set as homepage" and "Set as posts page" actions from the page actions menu (WP 7.2).
+	 */
+	#[Action('wp_entity_actions_api_init')]
+	public function removeFrontPageActions(): void
+	{
+		wp_unregister_entity_actions('postType', 'page', ['set-as-homepage', 'set-as-posts-page']);
 	}
 
 	/**
