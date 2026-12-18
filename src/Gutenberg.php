@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yard\Brave\Hooks;
 
+use Yard\Hook\Action;
 use Yard\Hook\Filter;
 
 #[Plugin('yard-gutenberg/yard-gutenberg.php')]
@@ -293,6 +294,15 @@ class Gutenberg
 		$settings['__experimentalBlockBindingsSupportedAttributes'] = [];
 
 		return $settings;
+	}
+
+	/**
+	 * Remove the "Set as homepage" and "Set as posts page" actions from the page actions menu (WP 7.2).
+	 */
+	#[Action('wp_entity_actions_api_init')]
+	public function removeFrontPageActions(): void
+	{
+		wp_unregister_entity_actions('postType', 'page', ['set-as-homepage', 'set-as-posts-page']);
 	}
 
 	/**
