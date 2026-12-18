@@ -30,6 +30,12 @@ class Admin
 		wp_add_inline_style('admin-menu', '#adminmenu li.wp-menu-separator { height: 1px; margin: 8px 10px; background: rgba(240, 246, 252, .15); }');
 	}
 
+	#[Action('admin_menu')]
+	public function removeFontLibraryMenuItem(): void
+	{
+		remove_submenu_page('themes.php', 'font-library.php');
+	}
+
 	#[Filter('login_display_language_dropdown')]
 	public function disableLoginLanguageDropdown(): bool
 	{
