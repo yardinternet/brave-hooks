@@ -35,6 +35,10 @@ namespace {
 	{
 	}
 
+	function seopress_get_toggle_option(string $feature): ?string
+	{
+	}
+
 	class Rudr_Simple_WP_Crosspost
 	{
 		/**
