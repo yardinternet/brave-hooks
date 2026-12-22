@@ -5,12 +5,25 @@ declare(strict_types=1);
 namespace Yard\Brave\Hooks;
 
 use Yard\Brave\Hooks\Traits\ParentPage;
+use Yard\Hook\Action;
 use Yard\Hook\Filter;
 
 #[Plugin('wp-seopress-pro/seopress-pro.php')]
 class SEOPress
 {
 	use ParentPage;
+
+	private const ANALYTICS_PAGE = 'seopress-google-analytics';
+
+	private const ANALYTICS_TRACKER_KEYS = [
+		'seopress_google_analytics_ga4',
+		'seopress_google_analytics_ads',
+		'seopress_google_analytics_matomo_id',
+		'seopress_google_analytics_clarity_project_id',
+		'seopress_google_analytics_other_tracking',
+		'seopress_google_analytics_other_tracking_body',
+		'seopress_google_analytics_other_tracking_footer',
+	];
 
 	/**
 	 * @param array<int, array<int, mixed>> $breadcrumbs
@@ -53,6 +66,54 @@ class SEOPress
 		}
 
 		return $cap;
+	}
+
+	#[Action('admin_menu', 11)]
+	public function removeAnalyticsPage(): void
+	{
+		if ($this->analyticsInUse()) {
+			return;
+		}
+
+		remove_submenu_page('seopress-option', self::ANALYTICS_PAGE);
+	}
+
+	/**
+	 * Remove client-side navigation and checkboxes for roles in Advanced > Security
+	 *
+	 * @param array<int, array<string, mixed>> $pages
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	#[Filter('seopress_settings_all_pages')]
+	public function removeAnalyticsFromNavigation(array $pages): array
+	{
+		if ($this->analyticsInUse()) {
+			return $pages;
+		}
+
+		return array_values(array_filter(
+			$pages,
+			fn (array $page): bool => self::ANALYTICS_PAGE !== ($page['slug'] ?? '')
+		));
+	}
+
+	#[Filter('seopress_remove_feature_google_analytics')]
+	public function showAnalyticsCard(): bool
+	{
+		return $this->analyticsInUse();
+	}
+
+	private function analyticsInUse(): bool
+	{
+		if ('1' !== seopress_get_toggle_option('google-analytics')) {
+			return false;
+		}
+
+		$options = (array) get_option('seopress_google_analytics_option_name', []);
+		$trackers = array_intersect_key($options, array_flip(self::ANALYTICS_TRACKER_KEYS));
+
+		return [] !== array_filter($trackers);
 	}
 
 	/**
