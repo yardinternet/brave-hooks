@@ -84,6 +84,25 @@ return [
 
 - The scripts are normal `<script>` tags that load straight away. Test that the site's own cookie banner blocks them.
 
+#### Safety region widget
+
+The alert widget of a safety region (veiligheidsregio), such as Brabant Alert, Zeeland Veilig, Fryslân Veilig or Hollands Midden Veilig. It is enqueued on `wp_enqueue_scripts`, not printed in `wp_footer`, and is not blocked by CookieYes.
+
+```php
+return [
+    'safety-region' => [
+        'enabled' => true,
+        'id'      => 'widget-id',
+        'url'     => 'https://meldingen.brabantalert.nl',
+        'style'   => true,
+    ],
+];
+```
+
+- Loaded only when `enabled` is `true` and both an `id` and an `https` `url` are set.
+- Loads `{url}/public/widget/{id}.js`. Outside production the `id` is replaced by `test`.
+- With `style` set to `true` it also loads `{url}/theme/widget.css`. Leave it out for regions without a stylesheet, such as Fryslân Veilig.
+
 Do not forget to add the script hosts to the site's CSP (`config/csp.php`).
 
 ## About us
