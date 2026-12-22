@@ -6,7 +6,7 @@ use Illuminate\Container\Container;
 use Yard\Brave\Hooks\Security;
 
 // The WP_Mock test bootstrap does not boot a Laravel application, so the
-// framework `app()` helper (used by spatie's csp_nonce()) is not loaded.
+// framework `app()` helper is not loaded.
 // Provide a minimal, container-backed shim that mirrors its resolution.
 if (! function_exists('app')) {
 	function app(?string $abstract = null, array $parameters = [])

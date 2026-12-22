@@ -24,7 +24,7 @@ class Security
 	#[Filter('wp_inline_script_attributes')]
 	public function addScriptNonce(array $attributes): array
 	{
-		$attributes['nonce'] = csp_nonce();
+		$attributes['nonce'] = app('csp-nonce');
 
 		return $attributes;
 	}
