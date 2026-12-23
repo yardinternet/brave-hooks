@@ -14,7 +14,8 @@ class HookServiceProvider extends PackageServiceProvider
 	{
 		$package
 			->name('brave-hooks')
-			->hasConfigFile('hooks');
+			->hasConfigFile('hooks')
+			->hasRoute('web');
 	}
 
 	public function packageRegistered(): void
