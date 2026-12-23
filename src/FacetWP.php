@@ -12,6 +12,9 @@ use Yard\Hook\Filter;
 #[Plugin('facetwp/index.php')]
 class FacetWP
 {
+	/** Version of public/markerclusterer.min.js (npm: @googlemaps/markerclusterer, dist/index.min.js). Update both together, browsers cache the file for a year. */
+	private const MARKER_CLUSTERER_VERSION = '2.6.2';
+
 	#[Filter('facetwp_is_main_query')]
 	public function isMainQuery(): bool
 	{
@@ -234,10 +237,31 @@ class FacetWP
 		return $output;
 	}
 
+	/**
+	 * FacetWP loads the latest marker clusterer from unpkg.com as a blocking script, without cookie consent.
+	 * If unpkg hangs, all facets on the page wait for it, so serve a fixed version from this package.
+	 * Check the clusters on a map after a FacetWP update.
+	 *
+	 * @param array<string, mixed> $assets
+	 *
+	 * @return array<string, mixed>
+	 */
+	#[Filter('facetwp_assets')]
+	public function selfHostMarkerClusterer(array $assets): array
+	{
+		$url = ((array) ($assets['markerclusterer'] ?? []))[0] ?? '';
+
+		if (is_string($url) && str_starts_with($url, 'https://unpkg.com/')) {
+			$assets['markerclusterer'] = '/yard/brave-hooks/assets/markerclusterer/js?ver=' . self::MARKER_CLUSTERER_VERSION;
+		}
+
+		return $assets;
+	}
+
 	#[Filter('facetwp_asset_html')]
 	public function filterAssetHtml(string $html, string $url): string
 	{
-		if (! str_ends_with(wp_parse_url($url, PHP_URL_PATH) ?: '', '.js')) {
+		if (! preg_match('#[./]js$#', wp_parse_url($url, PHP_URL_PATH) ?: '')) {
 			return $html;
 		}
 
