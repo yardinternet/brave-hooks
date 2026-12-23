@@ -46,18 +46,19 @@ class FacetWP
 		return $output;
 	}
 
-	// Only highlight the text nodes, not the HTML tags
+	// Only highlight the text nodes, not the HTML tags or entities
 	private function highlightTemplateText(string $template, Highlighter $highlighter, string $needle): string
 	{
 		// Example: "This is a <strong>test</strong> string." => ["This is a ", "<strong>", "test", "</strong>", " string."]
-		$parts = preg_split('/(<[^>]+>)/', $template, -1, PREG_SPLIT_DELIM_CAPTURE);
+		$parts = preg_split('/(<[^>]+>|&#?\w+;)/', $template, -1, PREG_SPLIT_DELIM_CAPTURE);
 
 		if (! is_array($parts)) {
 			return $template;
 		}
 
 		foreach ($parts as $index => $part) {
-			if ('' === trim($part) || str_starts_with($part, '<')) {
+			// Odd parts are the captured tags and entities
+			if ('' === trim($part) || 1 === $index % 2) {
 				continue;
 			}
 
@@ -255,6 +256,20 @@ class FacetWP
 				return settings;
 			});
 			}
+		});
+		JS;
+		wp_print_inline_script_tag($script);
+	}
+
+	/**
+	 * On page load FacetWP escapes the search label twice ("a &amp; b"), so use the input's value.
+	 */
+	#[Action('facetwp_scripts')]
+	public function decodeSearchSelection(): void
+	{
+		$script = <<<JS
+		FWP.hooks.addFilter('facetwp/selections/search', function(label, params) {
+			return params.el.find('.facetwp-search').val();
 		});
 		JS;
 		wp_print_inline_script_tag($script);
