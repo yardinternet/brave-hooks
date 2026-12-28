@@ -11,7 +11,7 @@
 - [x] Load plugin-specific hooks only when the plugin is active
 
 ## Installation
-   
+
 1. Install this package with Composer:
 
     ```sh

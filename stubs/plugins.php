@@ -68,4 +68,22 @@ namespace {
 		{
 		}
 	}
+
+	/**
+	 * @param array<mixed> $args
+	 */
+	function as_enqueue_async_action(string $hook, array $args = [], string $group = '', bool $unique = false, int $priority = 10): int
+	{
+	}
+
+	/**
+	 * @param array<mixed>|null $args
+	 */
+	function as_has_scheduled_action(string $hook, ?array $args = null, string $group = ''): bool
+	{
+	}
+
+	function seopress_broken_links_run_task_fn(int $offset = 0, bool $is_new = false): void
+	{
+	}
 }

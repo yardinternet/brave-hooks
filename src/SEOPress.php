@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Yard\Brave\Hooks;
 
 use Yard\Brave\Hooks\Traits\ParentPage;
+use Yard\Hook\Action;
 use Yard\Hook\Filter;
 
 #[Plugin('wp-seopress-pro/seopress-pro.php')]
 class SEOPress
 {
 	use ParentPage;
+
+	public const BROKEN_LINKS_HOOK = 'brave_seopress_broken_links_batch';
+	public const BROKEN_LINKS_GROUP = 'seopress-broken-links';
 
 	/**
 	 * @param array<int, array<int, mixed>> $breadcrumbs
@@ -149,5 +153,78 @@ class SEOPress
 		}
 
 		return $settings;
+	}
+
+	/**
+	 * The batch is enqueued as due now rather than at SEOPress' `time() + 5`: a future action is not due
+	 * when the runner looks for more work, so each batch would wait for the next cron pass.
+	 */
+	#[Filter('pre_schedule_event')]
+	public function queueBrokenLinksBatch(mixed $pre, object $event): mixed
+	{
+		if (! is_null($pre) || 'seopress_broken_links_run_task_cron' !== ($event->hook ?? null) || ! function_exists('as_enqueue_async_action')) {
+			return $pre;
+		}
+
+		$args = [(int) ($event->args[0] ?? 0)];
+
+		if (as_has_scheduled_action(self::BROKEN_LINKS_HOOK, $args, self::BROKEN_LINKS_GROUP)) {
+			return true;
+		}
+
+		if (0 === as_enqueue_async_action(self::BROKEN_LINKS_HOOK, $args, self::BROKEN_LINKS_GROUP)) {
+			return $pre;
+		}
+
+		return true;
+	}
+
+	/**
+	 * SEOPress' cancel only removes WP-Cron events and its batch function does not check whether the scan still runs.
+	 * The offset check skips batches the watchdog or a restarted scan already moved past.
+	 * One runner works through several actions in a single request, so its options cache can predate a cancel.
+	 */
+	#[Action(self::BROKEN_LINKS_HOOK)]
+	public function runBrokenLinksBatch(int $offset = 0): void
+	{
+		if (! function_exists('seopress_broken_links_run_task_fn')) {
+			return;
+		}
+
+		wp_cache_delete('seopress_pro_broken_links_running', 'options');
+		wp_cache_delete('seopress_pro_broken_links_offset', 'options');
+
+		if (1 !== (int) get_option('seopress_pro_broken_links_running', 0) || (int) get_option('seopress_pro_broken_links_offset', 0) !== $offset) {
+			return;
+		}
+
+		seopress_broken_links_run_task_fn($offset);
+	}
+
+	/**
+	 * Between system cron passes the heartbeat is always stale, and the watchdog would start a batch next to the Action Scheduler chain.
+	 */
+	#[Filter('seopress_broken_links_watchdog_stale_seconds')]
+	public function brokenLinksWatchdogStaleSeconds(int $seconds): int
+	{
+		if (! function_exists('as_has_scheduled_action') || ! as_has_scheduled_action(self::BROKEN_LINKS_HOOK, null, self::BROKEN_LINKS_GROUP)) {
+			return $seconds;
+		}
+
+		return max($seconds, 15 * MINUTE_IN_SECONDS);
+	}
+
+	/**
+	 * Lets one cron or CLI runner pass work through several batches while a scan runs, instead of stopping after 30 seconds.
+	 * Async runners run inside admin requests, where a longer limit could hit proxy timeouts.
+	 */
+	#[Filter('action_scheduler_queue_runner_time_limit')]
+	public function actionSchedulerTimeLimit(int $seconds): int
+	{
+		if (wp_doing_ajax() || 1 !== (int) get_option('seopress_pro_broken_links_running', 0)) {
+			return $seconds;
+		}
+
+		return max($seconds, 120);
 	}
 }
