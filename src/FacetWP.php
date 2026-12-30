@@ -198,8 +198,15 @@ class FacetWP
 	#[Action('facetwp_scripts')]
 	public function addCollapseButtonHtml(): void
 	{
-		FWP()->display->json['expand'] = '<button class="facetwp-button-collapse-expand" aria-expanded="false"><i class="fa-regular fa-plus" aria-hidden="true"></i><span class="sr-only">Klap uit</span></button>';
-		FWP()->display->json['collapse'] = '<button class="facetwp-button-collapse-collapse" aria-expanded="true"><i class="fa-regular fa-minus" aria-hidden="true"></i><span class="sr-only">Klap in</span></button>';
+		$plusPath = 'M7.5 16h25M20 3.5v25';
+		$minPath = 'M7.5 16h25';
+		FWP()->display->json['expand'] = '<button class="facetwp-button-collapse-expand" aria-expanded="false">' . $this->collapseIcon($plusPath) . '<span class="sr-only">Klap uit</span></button>';
+		FWP()->display->json['collapse'] = '<button class="facetwp-button-collapse-collapse" aria-expanded="true">' . $this->collapseIcon($minPath) . '<span class="sr-only">Klap in</span></button>';
+	}
+
+	private function collapseIcon(string $path): string
+	{
+		return '<svg viewBox="0 0 40 32" width="1.25em" height="1em" style="display:inline-block;vertical-align:-.125em" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="' . $path . '"/></svg>';
 	}
 
 	/**
