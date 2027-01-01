@@ -249,6 +249,22 @@ class ExternalScripts
 		]);
 	}
 
+	#[Action('wp_enqueue_scripts')]
+	public function addSafetyRegionWidget(): void
+	{
+		if (! $this->enabled('safety-region') || (null === $id = $this->id('safety-region')) || (null === $url = $this->url('safety-region'))) {
+			return;
+		}
+		if (wp_get_environment_type() !== 'production') {
+			$id = 'test';
+		}
+
+		if (config('external-scripts.safety-region.style', false)) {
+			wp_enqueue_style('safety-region', sprintf('%s/theme/widget.css', untrailingslashit($url)));
+		}
+		wp_enqueue_script('safety-region', sprintf('%s/public/widget/%s.js', untrailingslashit($url), rawurlencode($id)));
+	}
+
 	protected function enabled(string $name): bool
 	{
 		return config("external-scripts.{$name}.enabled", false);
@@ -256,6 +272,11 @@ class ExternalScripts
 
 	protected function id(string $name): ?string
 	{
-		return config("external-scripts.{$name}.id", null);
+		return config("external-scripts.{$name}.id", null) ?: null;
+	}
+
+	protected function url(string $name): ?string
+	{
+		return sanitize_url(config("external-scripts.{$name}.url", ''), ['https']) ?: null;
 	}
 }
